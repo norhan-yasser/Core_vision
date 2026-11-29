@@ -10,6 +10,7 @@ const WRITES_RT = new Set(["ADDI", "ANDI", "ORI", "LUI", "LW"]);
 const BRANCHES = new Set(["BEQ", "BNE"]);
 
 function destOf(ins) {
+  if (ins.op === "JAL") return 31;
   if (WRITES_RD.has(ins.op)) return ins.rd;
   if (WRITES_RT.has(ins.op)) return ins.rt;
   return null;
@@ -118,9 +119,15 @@ export function createPipeline({ program, predictor = null, config = {} }) {
           redirectPC = actual ? ins.targetAddress : ins.pc + 4;
         }
       }
+
+      if (ins.op === "JR") {
+        const target = r.branchTarget;
+        events.push(`${ins.text} resolved in EX: jump to ${hex(target)}`);
+        if (target !== ins.pc + 4) redirectPC = target;
+      }
     }
 
-    const hazard = detectHazard(IF_ID, ID_EX);
+    const hazard = detectHazard(IF_ID, ID_EX, EX_MEM, config);
     const stall = hazard.stall && redirectPC === null;
 
     let newID_EX = null;
@@ -142,7 +149,9 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       stats.stallCycles++;
       const held = fetchAt(pc);
       IFslot = held ? { index: held.index, text: held.text, valid: true } : null;
-      events.push(`Stall: ${ID_EX.instr.text} loads ${REG_NAMES[ID_EX.dest]}, ${IF_ID.instr.text} needs it → insert 1 bubble`);
+      events.push(hazard.reason === "LOAD_USE"
+        ? `Stall: ${hazard.producer.text} loads ${REG_NAMES[hazard.register]}, ${IF_ID.instr.text} needs it → insert 1 bubble`
+        : `Stall (forwarding off): ${IF_ID.instr.text} waits for ${REG_NAMES[hazard.register]} from ${hazard.producer.text}`);
     } else {
       const ins = fetchAt(pc);
       if (ins) {
@@ -153,6 +162,9 @@ export function createPipeline({ program, predictor = null, config = {} }) {
           newIF_ID.prediction = p;
           pc = p ? ins.targetAddress : pc + 4;
           events.push(`${ins.text} fetched → predict ${TN(p)}`);
+        } else if (ins.op === "J" || ins.op === "JAL") {
+          pc = ins.targetAddress;
+          events.push(`${ins.text} fetched → jump to ${hex(ins.targetAddress)} (no penalty)`);
         } else {
           pc += 4;
         }

@@ -37,6 +37,9 @@ export function executeInstruction(ins, a, b) {
       break;
     case "BEQ": res.branchTaken = a === b; res.branchTarget = ins.targetAddress; break;
     case "BNE": res.branchTaken = a !== b; res.branchTarget = ins.targetAddress; break;
+    case "J": res.branchTaken = true; res.branchTarget = ins.targetAddress; break;
+    case "JAL": res.aluResult = ins.pc + 4; res.branchTaken = true; res.branchTarget = ins.targetAddress; break;
+    case "JR": res.branchTaken = true; res.branchTarget = a; break;
     case "NOP": break;
     default: throw new Error(`executeInstruction: unsupported op ${ins.op}`);
   }
