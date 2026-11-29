@@ -1,10 +1,3 @@
-// src/pipeline/_stubs.js
-// ─────────────────────────────────────────────────────────────
-// نسخة مؤقتة من شغل زميلك (Exec Engine) عشان نقدر نشتغل دلوقتي.
-// لما زميلك يخلص RegisterFile و executeInstruction الحقيقيين،
-// هنمسح الملف ده ونعمل import من ملفاته بدل منه.
-// ─────────────────────────────────────────────────────────────
-
 export const REG_NAMES = [
   "$zero", "$at", "$v0", "$v1", "$a0", "$a1", "$a2", "$a3",
   "$t0", "$t1", "$t2", "$t3", "$t4", "$t5", "$t6", "$t7",
@@ -13,9 +6,9 @@ export const REG_NAMES = [
 ];
 
 export class RegisterFile {
-  constructor() { this.r = new Int32Array(32); }      // 32-bit signed
+  constructor() { this.r = new Int32Array(32); }
   read(n) { return this.r[n]; }
-  write(n, v) { if (n !== 0) this.r[n] = v; }         // $zero ما بيتكتبش فيه
+  write(n, v) { if (n !== 0) this.r[n] = v; }
   snapshot() {
     const out = {};
     REG_NAMES.forEach((name, i) => { out[name] = this.r[i]; });
@@ -25,7 +18,6 @@ export class RegisterFile {
 
 const zeroExt16 = (x) => x & 0xffff;
 
-// Pure: بتحسب وترجّع بس، ما بتكتبش في أي register أو memory
 export function executeInstruction(ins, a, b) {
   const res = { aluResult: 0, branchTaken: false, branchTarget: null, memAddress: null, writeData: null };
   switch (ins.op) {

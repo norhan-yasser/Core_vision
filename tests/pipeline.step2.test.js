@@ -1,10 +1,7 @@
-// tests/pipeline.step2.test.js
-// تشغيل:  npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createPipeline } from "../src/pipeline/pipeline.js";
 
-// يبني program بسيط بنفس شكل الـ Parser
 function makeProgram(list) {
   return {
     instructions: list.map((ins, i) => ({
@@ -16,7 +13,6 @@ function makeProgram(list) {
 }
 const T = { t0: 8, t1: 9, t2: 10, t3: 11, t4: 12 };
 
-// 5 تعليمات مستقلة (ما حدش محتاج نتيجة التاني)
 const independent = makeProgram([
   { op: "ADDI", rt: T.t0, rs: 0, imm: 5, text: "addi $t0, $zero, 5" },
   { op: "ADDI", rt: T.t1, rs: 0, imm: 7, text: "addi $t1, $zero, 7" },
@@ -43,7 +39,7 @@ test("final register values are correct", () => {
 
 test("cycle 5: pipeline is full, one instruction per stage", () => {
   const { snapshots } = createPipeline({ program: independent }).run();
-  const s = snapshots[4];                     // cycle 5
+  const s = snapshots[4];
   assert.equal(s.cycle, 5);
   assert.equal(s.stages.IF.index, 4);
   assert.equal(s.stages.ID.index, 3);
@@ -63,8 +59,8 @@ test("cycle 1: only IF has an instruction", () => {
 
 test("a register changes only when its instruction reaches WB", () => {
   const { snapshots } = createPipeline({ program: independent }).run();
-  assert.equal(snapshots[3].registers["$t0"], 0);   // cycle 4: addi $t0 in MEM
-  assert.equal(snapshots[4].registers["$t0"], 5);   // cycle 5: addi $t0 in WB
+  assert.equal(snapshots[3].registers["$t0"], 0);
+  assert.equal(snapshots[4].registers["$t0"], 5);
   assert.deepEqual(snapshots[4].changedRegisters, ["$t0"]);
 });
 

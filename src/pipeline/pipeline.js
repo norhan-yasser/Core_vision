@@ -1,23 +1,17 @@
-// src/pipeline/pipeline.js
-// ─────────────────────────────────────────────────────────────
-// الخطوة 2 (الجزء الأول): 5 مراحل من غير branches ولا hazards.
-// ─────────────────────────────────────────────────────────────
 import { RegisterFile, REG_NAMES, executeInstruction } from "./_stubs.js";
 import { TIMING_RULES } from "./contracts.js";
 
 const TEXT_BASE = TIMING_RULES.textBase;
 
-// التعليمات اللي بتكتب في register، وبتكتب في أنهي واحد
 const WRITES_RD = new Set(["ADD", "ADDU", "SUB", "SUBU", "AND", "OR", "XOR", "NOR"]);
 const WRITES_RT = new Set(["ADDI", "ANDI", "ORI", "LW"]);
 
 function destOf(ins) {
   if (WRITES_RD.has(ins.op)) return ins.rd;
   if (WRITES_RT.has(ins.op)) return ins.rt;
-  return null;                                   // SW, BEQ, BNE, J, NOP: ما بيكتبوش
+  return null;
 }
 
-// شكل التعليمة في الـ snapshot
 const slot = (latch) =>
   latch ? { index: latch.instr.index, text: latch.instr.text, valid: true } : null;
 
@@ -28,7 +22,6 @@ export function createPipeline({ program, predictor = null, config = {} }) {
   let pc = TEXT_BASE;
   let cycle = 0;
 
-  // الـ 4 pipeline registers. null = فاضي (bubble)
   let IF_ID = null, ID_EX = null, EX_MEM = null, MEM_WB = null;
 
   const snapshots = [];
@@ -46,7 +39,6 @@ export function createPipeline({ program, predictor = null, config = {} }) {
     const changedRegisters = [];
     let retired = 0;
 
-    // ── WB (النص الأول من الدورة: كتابة) ─────────────────────
     if (MEM_WB) {
       if (MEM_WB.dest !== null && MEM_WB.dest !== 0) {
         regs.write(MEM_WB.dest, MEM_WB.value);
@@ -57,20 +49,17 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       events.push(`${MEM_WB.instr.text} retired`);
     }
 
-    // ── MEM ───────────────────────────────────────────────────
     let newMEM_WB = null;
     if (EX_MEM) {
       newMEM_WB = { instr: EX_MEM.instr, dest: EX_MEM.dest, value: EX_MEM.aluResult };
     }
 
-    // ── EX ────────────────────────────────────────────────────
     let newEX_MEM = null;
     if (ID_EX) {
       const r = executeInstruction(ID_EX.instr, ID_EX.valA, ID_EX.valB);
       newEX_MEM = { instr: ID_EX.instr, dest: ID_EX.dest, aluResult: r.aluResult };
     }
 
-    // ── ID (النص التاني من الدورة: قراية، بعد ما WB كتب) ─────
     let newID_EX = null;
     if (IF_ID) {
       const ins = IF_ID.instr;
@@ -82,7 +71,6 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       };
     }
 
-    // ── IF ────────────────────────────────────────────────────
     let newIF_ID = null;
     const ins = fetchAt(pc);
     if (ins) {
@@ -91,7 +79,6 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       stats.fetched++;
     }
 
-    // ── الصورة: كل مرحلة شايلة أنهي تعليمة في الدورة دي ──────
     snapshots.push({
       cycle,
       pc,
@@ -108,7 +95,6 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       events,
     });
 
-    // ── التبديل: كل الـ registers تتحدث مرة واحدة ─────────────
     IF_ID = newIF_ID;
     ID_EX = newID_EX;
     EX_MEM = newEX_MEM;
