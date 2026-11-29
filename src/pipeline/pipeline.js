@@ -181,6 +181,7 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       newIF_ID = null;
       newID_EX = null;
       pc = redirectPC;
+      flushedIndexes.sort((x, y) => x - y);
       stats.flushed += flushedIndexes.length;
       flush = { flushedIndexes };
       events.push(`Flush ${flushedIndexes.length} wrong-path instruction(s), redirect PC to ${hex(redirectPC)}`);

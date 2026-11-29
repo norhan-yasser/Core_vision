@@ -61,7 +61,7 @@
       "retired": 1, "events": ["Forward $t0 from MEM/WB to ALU input A (addi $t0, $t0, 1)", "addi $t0 retired: $t0 = 0"] },
 
     { "cycle": 8, "pc": 4194320,
-      "stages": { "IF": { "index": 7, "text": "bne $t2, $t3, OUTER", "valid": false }, "ID": { "index": 6, "text": "addi $t2, $t2, 1", "valid": false }, "EX": { "index": 5, "text": "bne $t0, $t1, INNER", "valid": true, "prediction": { "taken": false } }, "MEM": { "index": 4, "text": "addi $t0, $t0, 1", "valid": true }, "WB": { "index": 3, "text": "addi $t1, $zero, 4", "valid": true } },
+      "stages": { "IF": { "index": 7, "text": "bne $t2, $t3, OUTER", "valid": false, "prediction": { "taken": false } }, "ID": { "index": 6, "text": "addi $t2, $t2, 1", "valid": false }, "EX": { "index": 5, "text": "bne $t0, $t1, INNER", "valid": true, "prediction": { "taken": false } }, "MEM": { "index": 4, "text": "addi $t0, $t0, 1", "valid": true }, "WB": { "index": 3, "text": "addi $t1, $zero, 4", "valid": true } },
       "stall": false, "flush": { "flushedIndexes": [6, 7] }, "forwarding": { "A": "EX_MEM", "B": "MEM_WB" },
       "branchResolved": { "pc": 4194324, "predicted": false, "actual": true, "correct": false },
       "registers": { "$t0": 0, "$t1": 4, "$t2": 0, "$t3": 2 }, "changedRegisters": ["$t1"], "memoryAccess": null,
