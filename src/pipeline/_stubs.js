@@ -41,3 +41,15 @@ export function executeInstruction(ins, a, b) {
   }
   return res;
 }
+
+export class AlwaysTaken {
+  predict() { return true; }
+  update() {}
+  getState() { return { type: "alwaysTaken" }; }
+}
+
+export class AlwaysNotTaken {
+  predict() { return false; }
+  update() {}
+  getState() { return { type: "alwaysNotTaken" }; }
+}
