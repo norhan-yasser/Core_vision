@@ -8,7 +8,7 @@
 | `pc` | number | `0x00400000 + 4 * index` |
 | `line` | number | source line in the editor |
 | `text` | string | assembled text, e.g. `addi $t0, $t0, 1` |
-| `op` | string | `ADD ADDI SUB AND OR XOR NOR ANDI ORI LW SW BEQ BNE J JAL JR NOP` |
+| `op` | string | `ADD ADDI SUB AND OR XOR NOR ANDI ORI LUI LW SW BEQ BNE J JAL JR NOP` |
 | `rs`, `rt`, `rd` | number or null | register **numbers** 0..31 |
 | `imm` | number or null | |
 | `targetAddress` | number or null | branches and jumps |

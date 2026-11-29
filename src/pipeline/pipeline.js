@@ -1,11 +1,12 @@
-import { RegisterFile, REG_NAMES, executeInstruction } from "./_stubs.js";
+import { RegisterFile, Memory, REG_NAMES, executeInstruction } from "./_stubs.js";
 import { TIMING_RULES } from "./contracts.js";
 import { forwardingUnit } from "./forwarding.js";
+import { detectHazard } from "./hazards.js";
 
 const TEXT_BASE = TIMING_RULES.textBase;
 
 const WRITES_RD = new Set(["ADD", "ADDU", "SUB", "SUBU", "AND", "OR", "XOR", "NOR"]);
-const WRITES_RT = new Set(["ADDI", "ANDI", "ORI", "LW"]);
+const WRITES_RT = new Set(["ADDI", "ANDI", "ORI", "LUI", "LW"]);
 const BRANCHES = new Set(["BEQ", "BNE"]);
 
 function destOf(ins) {
@@ -16,6 +17,7 @@ function destOf(ins) {
 
 const isBranch = (ins) => BRANCHES.has(ins.op);
 const TN = (b) => (b ? "Taken" : "Not taken");
+const hex = (n) => "0x" + (n >>> 0).toString(16).padStart(8, "0");
 
 function slot(latch, valid = true) {
   if (!latch) return null;
@@ -27,6 +29,7 @@ function slot(latch, valid = true) {
 export function createPipeline({ program, predictor = null, config = {} }) {
   const instrs = program.instructions;
   const regs = new RegisterFile();
+  const memory = new Memory(program.data ?? []);
 
   let pc = TEXT_BASE;
   let cycle = 0;
@@ -34,7 +37,7 @@ export function createPipeline({ program, predictor = null, config = {} }) {
   let IF_ID = null, ID_EX = null, EX_MEM = null, MEM_WB = null;
 
   const snapshots = [];
-  const stats = { fetched: 0, retired: 0, flushed: 0, branches: 0, mispredictions: 0 };
+  const stats = { fetched: 0, retired: 0, flushed: 0, branches: 0, mispredictions: 0, stallCycles: 0 };
 
   const fetchAt = (addr) => instrs[(addr - TEXT_BASE) / 4] ?? null;
   const predict = (ins) => (predictor ? predictor.predict(ins.pc, ins.targetAddress) : false);
@@ -53,6 +56,7 @@ export function createPipeline({ program, predictor = null, config = {} }) {
     let pendingUpdate = null;
     let redirectPC = null;
     let forwarding = { A: "NONE", B: "NONE" };
+    let memoryAccess = null;
 
     if (MEM_WB) {
       if (MEM_WB.dest !== null && MEM_WB.dest !== 0) {
@@ -66,7 +70,18 @@ export function createPipeline({ program, predictor = null, config = {} }) {
 
     let newMEM_WB = null;
     if (EX_MEM) {
-      newMEM_WB = { instr: EX_MEM.instr, dest: EX_MEM.dest, value: EX_MEM.aluResult };
+      const ins = EX_MEM.instr;
+      let value = EX_MEM.aluResult;
+      if (ins.op === "LW") {
+        value = memory.loadWord(EX_MEM.memAddress);
+        memoryAccess = { type: "read", address: EX_MEM.memAddress, value };
+        events.push(`${ins.text}: read ${value} from ${hex(EX_MEM.memAddress)}`);
+      } else if (ins.op === "SW") {
+        memory.storeWord(EX_MEM.memAddress, EX_MEM.writeData);
+        memoryAccess = { type: "write", address: EX_MEM.memAddress, value: EX_MEM.writeData };
+        events.push(`${ins.text}: write ${EX_MEM.writeData} to ${hex(EX_MEM.memAddress)}`);
+      }
+      newMEM_WB = { instr: ins, dest: EX_MEM.dest, value };
     }
 
     let newEX_MEM = null;
@@ -81,7 +96,14 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       if (forwarding.B !== "NONE") events.push(`Forward ${REG_NAMES[ins.rt]} from ${forwarding.B.replace("_", "/")} to ALU input B (${ins.text})`);
 
       const r = executeInstruction(ins, a, b);
-      newEX_MEM = { instr: ins, dest: ID_EX.dest, aluResult: r.aluResult, isLoad: ins.op === "LW" };
+      newEX_MEM = {
+        instr: ins,
+        dest: ID_EX.dest,
+        aluResult: r.aluResult,
+        memAddress: r.memAddress,
+        writeData: r.writeData,
+        isLoad: ins.op === "LW",
+      };
 
       if (isBranch(ins)) {
         const actual = r.branchTaken;
@@ -98,8 +120,11 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       }
     }
 
+    const hazard = detectHazard(IF_ID, ID_EX);
+    const stall = hazard.stall && redirectPC === null;
+
     let newID_EX = null;
-    if (IF_ID) {
+    if (IF_ID && !stall) {
       const ins = IF_ID.instr;
       newID_EX = {
         instr: ins,
@@ -111,21 +136,30 @@ export function createPipeline({ program, predictor = null, config = {} }) {
     }
 
     let newIF_ID = null;
-    const ins = fetchAt(pc);
-    if (ins) {
-      newIF_ID = { instr: ins };
-      stats.fetched++;
-      if (isBranch(ins)) {
-        const p = predict(ins);
-        newIF_ID.prediction = p;
-        pc = p ? ins.targetAddress : pc + 4;
-        events.push(`${ins.text} fetched → predict ${TN(p)}`);
-      } else {
-        pc += 4;
+    let IFslot = null;
+    if (stall) {
+      newIF_ID = IF_ID;
+      stats.stallCycles++;
+      const held = fetchAt(pc);
+      IFslot = held ? { index: held.index, text: held.text, valid: true } : null;
+      events.push(`Stall: ${ID_EX.instr.text} loads ${REG_NAMES[ID_EX.dest]}, ${IF_ID.instr.text} needs it → insert 1 bubble`);
+    } else {
+      const ins = fetchAt(pc);
+      if (ins) {
+        newIF_ID = { instr: ins };
+        stats.fetched++;
+        if (isBranch(ins)) {
+          const p = predict(ins);
+          newIF_ID.prediction = p;
+          pc = p ? ins.targetAddress : pc + 4;
+          events.push(`${ins.text} fetched → predict ${TN(p)}`);
+        } else {
+          pc += 4;
+        }
       }
+      IFslot = slot(newIF_ID);
     }
 
-    let IFslot = slot(newIF_ID);
     let IDslot = slot(IF_ID);
 
     if (redirectPC !== null) {
@@ -137,7 +171,7 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       pc = redirectPC;
       stats.flushed += flushedIndexes.length;
       flush = { flushedIndexes };
-      events.push(`Flush ${flushedIndexes.length} wrong-path instruction(s), redirect PC to 0x${redirectPC.toString(16).padStart(8, "0")}`);
+      events.push(`Flush ${flushedIndexes.length} wrong-path instruction(s), redirect PC to ${hex(redirectPC)}`);
     }
 
     if (pendingUpdate && predictor) predictor.update(pendingUpdate.pc, pendingUpdate.actual);
@@ -146,13 +180,13 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       cycle,
       pc,
       stages: { IF: IFslot, ID: IDslot, EX: slot(ID_EX), MEM: slot(EX_MEM), WB: slot(MEM_WB) },
-      stall: false,
+      stall,
       flush,
       forwarding,
       branchResolved,
       registers: regs.snapshot(),
       changedRegisters,
-      memoryAccess: null,
+      memoryAccess,
       predictorState: predictor?.getState?.() ?? {},
       retired,
       events,
@@ -175,12 +209,12 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       snapshots,
       final: {
         registers: regs.snapshot(),
-        memory: {},
+        memory: memory.snapshot(),
         cycles: cycle,
         retired: stats.retired,
         fetched: stats.fetched,
         flushed: stats.flushed,
-        stallCycles: 0,
+        stallCycles: stats.stallCycles,
         branches: stats.branches,
         mispredictions: stats.mispredictions,
       },

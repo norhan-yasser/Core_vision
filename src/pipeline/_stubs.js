@@ -30,6 +30,7 @@ export function executeInstruction(ins, a, b) {
     case "ADDI": res.aluResult = (a + ins.imm) | 0; break;
     case "ANDI": res.aluResult = a & zeroExt16(ins.imm); break;
     case "ORI":  res.aluResult = a | zeroExt16(ins.imm); break;
+    case "LUI":  res.aluResult = (ins.imm << 16) | 0; break;
     case "LW": case "SW":
       res.memAddress = (a + ins.imm) | 0;
       res.writeData = b;
@@ -40,6 +41,23 @@ export function executeInstruction(ins, a, b) {
     default: throw new Error(`executeInstruction: unsupported op ${ins.op}`);
   }
   return res;
+}
+
+export class Memory {
+  constructor(data = []) {
+    this.words = new Map();
+    for (const { address, value } of data) this.words.set(address, value | 0);
+  }
+  check(addr) {
+    if (addr % 4 !== 0) throw new Error(`RUNTIME_ERROR: unaligned address 0x${(addr >>> 0).toString(16)}`);
+  }
+  loadWord(addr) { this.check(addr); return this.words.get(addr) ?? 0; }
+  storeWord(addr, v) { this.check(addr); this.words.set(addr, v | 0); }
+  snapshot() {
+    const out = {};
+    for (const [a, v] of [...this.words].sort((x, y) => x[0] - y[0])) out["0x" + (a >>> 0).toString(16).padStart(8, "0")] = v;
+    return out;
+  }
 }
 
 export class AlwaysTaken {
