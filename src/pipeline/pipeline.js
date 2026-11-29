@@ -1,5 +1,6 @@
 import { RegisterFile, REG_NAMES, executeInstruction } from "./_stubs.js";
 import { TIMING_RULES } from "./contracts.js";
+import { forwardingUnit } from "./forwarding.js";
 
 const TEXT_BASE = TIMING_RULES.textBase;
 
@@ -51,6 +52,7 @@ export function createPipeline({ program, predictor = null, config = {} }) {
     let flush = null;
     let pendingUpdate = null;
     let redirectPC = null;
+    let forwarding = { A: "NONE", B: "NONE" };
 
     if (MEM_WB) {
       if (MEM_WB.dest !== null && MEM_WB.dest !== 0) {
@@ -70,8 +72,16 @@ export function createPipeline({ program, predictor = null, config = {} }) {
     let newEX_MEM = null;
     if (ID_EX) {
       const ins = ID_EX.instr;
-      const r = executeInstruction(ins, ID_EX.valA, ID_EX.valB);
-      newEX_MEM = { instr: ins, dest: ID_EX.dest, aluResult: r.aluResult };
+      if (config.forwarding !== false) forwarding = forwardingUnit(ID_EX, EX_MEM, MEM_WB);
+      const valueFrom = (src, original) =>
+        src === "EX_MEM" ? EX_MEM.aluResult : src === "MEM_WB" ? MEM_WB.value : original;
+      const a = valueFrom(forwarding.A, ID_EX.valA);
+      const b = valueFrom(forwarding.B, ID_EX.valB);
+      if (forwarding.A !== "NONE") events.push(`Forward ${REG_NAMES[ins.rs]} from ${forwarding.A.replace("_", "/")} to ALU input A (${ins.text})`);
+      if (forwarding.B !== "NONE") events.push(`Forward ${REG_NAMES[ins.rt]} from ${forwarding.B.replace("_", "/")} to ALU input B (${ins.text})`);
+
+      const r = executeInstruction(ins, a, b);
+      newEX_MEM = { instr: ins, dest: ID_EX.dest, aluResult: r.aluResult, isLoad: ins.op === "LW" };
 
       if (isBranch(ins)) {
         const actual = r.branchTaken;
@@ -138,7 +148,7 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       stages: { IF: IFslot, ID: IDslot, EX: slot(ID_EX), MEM: slot(EX_MEM), WB: slot(MEM_WB) },
       stall: false,
       flush,
-      forwarding: { A: "NONE", B: "NONE" },
+      forwarding,
       branchResolved,
       registers: regs.snapshot(),
       changedRegisters,
