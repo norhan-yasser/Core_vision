@@ -1,0 +1,73 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss';
+@config '../tailwind.config.js';
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-night text-mint font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  * {
+    border-color: var(--color-moss);
+  }
+  ::selection {
+    background: rgb(142 182 155 / 0.35);
+  }
+  /* Thin themed scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-moss) transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-highlight);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Striped pattern used for bubbles / stalls in the pipeline diagram */
+  .bg-stripes {
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgb(35 83 71 / 0.55) 0 4px,
+      transparent 4px 8px
+    );
+  }
+}
+
+/* Speed below 150 ms per cycle: no animations, just render states (§4 toolbar). */
+.no-anim *,
+.no-anim *::before,
+.no-anim *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* CodeMirror base theme overrides (fine-grained theme lives in the Editor page) */
+.cm-editor {
+  height: 100%;
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
