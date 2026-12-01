@@ -24,6 +24,8 @@ To use the real backend, create `frontend/.env.local` with `VITE_USE_MOCK=false`
 
 ## How it works
 
+The full frontend ↔ API flow, with every request and response model, is in [`docs/api-flow.md`](../docs/api-flow.md).
+
 - **One API client:** `src/api/client.js` (`samples`, `compile`, `run`, `pipeline`, `comparePipeline`). Every function returns the `ok: true` body or throws an `ApiError { code, message, details }`.
 - **One store:** `src/store/simStore.js` (Zustand). The server returns every snapshot and step at once. **Play, Pause, Back, Step cycle, Step instruction, Reset and Speed are client-side**: they only move `currentCycle` (pipeline mode) or `currentStep` (trace mode). Derived values such as the current snapshot live in `src/store/selectors.js`.
 - **Changing any config value clears the results.**
