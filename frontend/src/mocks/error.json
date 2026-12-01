@@ -1,0 +1,13 @@
+{
+  "ok": false,
+  "error": {
+    "code": "COMPILE_ERROR",
+    "message": "Assembly failed: 1 error",
+    "details": [
+      {
+        "line": 3,
+        "message": "Unknown register $t12"
+      }
+    ]
+  }
+}

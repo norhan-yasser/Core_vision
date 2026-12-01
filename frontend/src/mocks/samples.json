@@ -1,0 +1,44 @@
+[
+  {
+    "id": "simple-loop",
+    "name": "Simple loop",
+    "description": "Sums 1..5 with a single backward branch. Easy for every dynamic predictor.",
+    "source": "# Simple loop: sum = 1 + 2 + ... + 5\n        li   $t0, 0          # i = 0\n        li   $t1, 5          # n = 5\n        li   $t2, 0          # sum = 0\nLOOP:   addi $t0, $t0, 1     # i++\n        add  $t2, $t2, $t0   # sum += i\n        bne  $t0, $t1, LOOP  # repeat while i != n\n"
+  },
+  {
+    "id": "conditional-branches",
+    "name": "Conditional branches",
+    "description": "An if/else inside a loop: a forward branch taken only once plus a backward loop branch. BTFNT shines here.",
+    "source": "# acc += i, except when i == 3 (special case)\n        li   $t0, 0          # i\n        li   $t1, 6          # n\n        li   $t2, 3          # special value\n        li   $t3, 0          # acc\nLOOP:   beq  $t0, $t2, SKIP  # forward branch, taken once\n        add  $t3, $t3, $t0   # acc += i\n        j    NEXT\nSKIP:   addi $t3, $t3, 100   # special case\nNEXT:   addi $t0, $t0, 1\n        bne  $t0, $t1, LOOP  # backward loop branch\n"
+  },
+  {
+    "id": "nested-loop",
+    "name": "Nested loops",
+    "description": "Outer loop runs 2 times, inner loop 4 times. Branch trace: T T T NT T T T T NT NT.",
+    "source": "        li   $t2, 0\n        li   $t3, 2\nOUTER:  li   $t0, 0\n        li   $t1, 4\nINNER:  addi $t0, $t0, 1\n        bne  $t0, $t1, INNER\n        addi $t2, $t2, 1\n        bne  $t2, $t3, OUTER\n"
+  },
+  {
+    "id": "alternating-pattern",
+    "name": "Alternating pattern",
+    "description": "A branch that alternates Taken / Not taken. Counters struggle; history-based predictors learn it.",
+    "source": "# beq alternates: T, NT, T, NT, ...\n        li   $t0, 0          # i\n        li   $t1, 8          # n\n        li   $t2, 0          # odd counter\nLOOP:   andi $t3, $t0, 1\n        beq  $t3, $zero, SKIP\n        addi $t2, $t2, 1\nSKIP:   addi $t0, $t0, 1\n        bne  $t0, $t1, LOOP\n"
+  },
+  {
+    "id": "data-hazard",
+    "name": "Data hazard",
+    "description": "Back-to-back dependent ALU instructions. Shows EX/MEM and MEM/WB forwarding.",
+    "source": "# Each instruction uses the result of the previous one\n        li   $t0, 5\n        li   $t1, 3\n        add  $t2, $t0, $t1   # needs $t1 (EX/MEM) and $t0 (MEM/WB)\n        sub  $t3, $t2, $t1   # needs $t2 from EX/MEM\n        and  $t4, $t3, $t2   # $t3 from EX/MEM, $t2 from MEM/WB\n        or   $t5, $t4, $t3\n        add  $t6, $t5, $t4\n"
+  },
+  {
+    "id": "load-use-hazard",
+    "name": "Load-use hazard",
+    "description": "A load followed by an instruction that uses the loaded value: 1 stall cycle per iteration.",
+    "source": "# Running sum of an array, written back in place\n        .data\narray:  .word 3, 7, 1, 9\n        .text\n        la   $t0, array       # base address\n        li   $t1, 4           # count\n        li   $t2, 0           # sum\nLOOP:   lw   $t3, 0($t0)      # load element\n        add  $t2, $t2, $t3    # uses $t3 right away -> stall\n        sw   $t2, 0($t0)      # store running sum\n        addi $t0, $t0, 4\n        addi $t1, $t1, -1\n        bne  $t1, $zero, LOOP\n"
+  },
+  {
+    "id": "branch-misprediction",
+    "name": "Branch misprediction",
+    "description": "A data-dependent branch with an irregular pattern. Every predictor makes mistakes here.",
+    "source": "# Count the 1s in an irregular array\n        .data\nvals:   .word 1, 0, 0, 1, 1, 0, 1, 0\n        .text\n        la   $s0, vals\n        li   $t1, 8          # count\n        li   $t2, 0          # ones\nLOOP:   lw   $t3, 0($s0)\n        beq  $t3, $zero, SKIP\n        addi $t2, $t2, 1\nSKIP:   addi $s0, $s0, 4\n        addi $t1, $t1, -1\n        bne  $t1, $zero, LOOP\n"
+  }
+]
