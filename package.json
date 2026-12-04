@@ -6,6 +6,11 @@
   "scripts": {
     "test": "node --test",
     "demo": "node scripts/demo.js",
-    "start": "node src/server/app.js"
+    "start": "node src/server/app.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
   }
 }
