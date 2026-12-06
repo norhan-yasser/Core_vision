@@ -96,22 +96,6 @@
         "accuracy": 20,
         "mispredictionRate": 80
       }
-    },
-    {
-      "predictor": "tournament",
-      "metrics": {
-        "totalCycles": 42,
-        "retiredInstructions": 26,
-        "fetched": 40,
-        "flushedInstructions": 14,
-        "stallCycles": 0,
-        "CPI": 1.62,
-        "IPC": 0.62,
-        "branches": 10,
-        "mispredictions": 7,
-        "accuracy": 30,
-        "mispredictionRate": 70
-      }
     }
   ],
   "winner": "alwaysTaken"

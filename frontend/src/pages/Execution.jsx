@@ -27,6 +27,8 @@ function RegistersUsed({ instructions, step, tick, finalRegisters, atEnd }) {
   }, [instructions])
 
   if (!used.length) return null
+  // The API sends all 32 registers; only the non-zero ones are worth listing.
+  const finalNonZero = Object.entries(finalRegisters ?? {}).filter(([, v]) => v !== 0)
   return (
     <Panel title="Registers used by the program" subtitle="Values after this step · the changed one glows" icon={Binary}>
       <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 2xl:grid-cols-4">
@@ -47,10 +49,10 @@ function RegistersUsed({ instructions, step, tick, finalRegisters, atEnd }) {
           )
         })}
       </div>
-      {atEnd && finalRegisters && Object.keys(finalRegisters).length > 0 && (
+      {atEnd && finalNonZero.length > 0 && (
         <p className="mt-3 font-mono text-xs text-fog">
           Final:{' '}
-          {Object.entries(finalRegisters).map(([r, v], k) => (
+          {finalNonZero.map(([r, v], k) => (
             <span key={r} className="text-mint">
               {k ? ', ' : ''}
               {r}={word(v, base)}

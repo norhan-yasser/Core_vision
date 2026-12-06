@@ -8,9 +8,9 @@ All files follow the contracts in the frontend spec (§9) and `docs/pipeline-con
 |---|---|---|
 | `samples.json` | `GET /api/samples` | The 7 sample programs |
 | `compile.json` | `POST /api/compile` | Nested-loop program |
-| `run.json` | `POST /api/run` | Nested loop, all 7 predictors replayed on the trace `T T T NT T T T T NT NT` |
+| `run.json` | `POST /api/run` | Nested loop, all 6 predictors replayed on the trace `T T T NT T T T T NT NT` |
 | `pipeline.json` | `POST /api/pipeline` | Nested loop, 2-bit predictor, 38 cycles |
-| `pipelineCompare.json` | `POST /api/pipeline/compare` | Nested loop, all 7 predictors |
+| `pipelineCompare.json` | `POST /api/pipeline/compare` | Nested loop, all 6 predictors |
 | `error.json` | any (dev menu → *Force compile error*) | `COMPILE_ERROR` on line 3 |
 | `scenarios/<sample-id>/…` | same endpoints | The same files for the other samples, plus `pipeline.<predictor>.json` for every predictor (lazy-loaded) |
 | `meta.json` | — | Config the mocks were generated with (the UI warns when your config differs) |
