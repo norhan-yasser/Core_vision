@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { alu, signExt16, zeroExt16 } from "../src/alu.js";
+import { alu, signExt16, zeroExt16 } from "../../src/exec/alu.js";
 
 test("ALU: ADD and 32-bit signed overflow wrap-around", () => {
   assert.deepEqual(alu("ADD", 10, 25), { result: 35, zero: false });

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execute, runReference } from "../src/referenceSim.js";
+import { execute, runReference } from "../../src/exec/referenceSim.js";
 
 const BASE = 0x00400000;
 const at = (i) => BASE + 4 * i;

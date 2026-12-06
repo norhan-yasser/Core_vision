@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Memory } from "../src/memory.js";
+import { Memory } from "../../src/exec/memory.js";
 
 test("Memory: initial .data loading and missing address defaults to 0", () => {
   const mem = new Memory([

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RegisterFile, REG_NAMES, MARS_DEFAULT_GP, MARS_DEFAULT_SP } from "../src/registerFile.js";
+import { RegisterFile, REG_NAMES, MARS_DEFAULT_GP, MARS_DEFAULT_SP } from "../../src/exec/registerFile.js";
 
 test("RegisterFile: $zero always remains 0 even after writes", () => {
   const rf = new RegisterFile();

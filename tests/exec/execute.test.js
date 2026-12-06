@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { executeInstruction } from "../src/execute.js";
+import { executeInstruction } from "../../src/exec/execute.js";
 
 test("executeInstruction: ADDI sign-extends vs ORI/ANDI zero-extend", () => {
   const addi = executeInstruction({ op: "ADDI", imm: -1 }, 0, 0);
