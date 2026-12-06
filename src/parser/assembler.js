@@ -9,11 +9,43 @@
 // the result has no instructions, so the backend can answer COMPILE_ERROR directly.
 
 import { AsmError, TEXT_BASE, DATA_BASE, parseImmediate, resolveLabel } from './utils.js';
-import { parseRegister } from './registers.js';
+import { parseRegister, registerName } from './registers.js';
 import { ISA, checkedImmediate } from './isa.js';
 import { isPseudo, pseudoSize, expandPseudo } from './pseudo.js';
 
 export { TEXT_BASE, DATA_BASE };
+
+const hex16 = (v) => `0x${(v & 0xFFFF).toString(16).padStart(4, '0')}`;
+
+// Real instruction -> display text, e.g. "addi $t2, $zero, 0", "lw $t0, 0($s0)", "bne $t0, $t1, INNER".
+// Lowercase op, register names, ", " between parts; lui/ori/andi immediates in hex; branches/jumps show the label.
+export function formatInstruction(ins) {
+  const op = String(ins.op).toLowerCase();
+  const r = registerName;
+  const label = ins.target ?? (ins.targetAddress == null ? '' : `0x${ins.targetAddress.toString(16).padStart(8, '0')}`);
+  switch (ins.op) {
+    case 'ADD': case 'SUB': case 'AND': case 'OR': case 'XOR': case 'NOR':
+      return `${op} ${r(ins.rd)}, ${r(ins.rs)}, ${r(ins.rt)}`;
+    case 'ADDI':
+      return `${op} ${r(ins.rt)}, ${r(ins.rs)}, ${ins.imm}`;
+    case 'ANDI': case 'ORI':
+      return `${op} ${r(ins.rt)}, ${r(ins.rs)}, ${hex16(ins.imm)}`;
+    case 'LUI':
+      return `${op} ${r(ins.rt)}, ${hex16(ins.imm)}`;
+    case 'LW': case 'SW':
+      return `${op} ${r(ins.rt)}, ${ins.imm}(${r(ins.rs)})`;
+    case 'BEQ': case 'BNE':
+      return `${op} ${r(ins.rs)}, ${r(ins.rt)}, ${label}`;
+    case 'J': case 'JAL':
+      return `${op} ${label}`;
+    case 'JR':
+      return `${op} ${r(ins.rs)}`;
+    case 'NOP':
+      return 'nop';
+    default:
+      throw new Error(`Internal error: no text format for op ${ins.op}`);
+  }
+}
 
 const LABEL_RE = /^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$/;
 const MEM_RE = /^([-+]?(?:0x[0-9a-f]+|\d+))?\s*\(\s*(\$\w+)\s*\)$/i;
@@ -174,10 +206,11 @@ export function assemble(source) {
           }))
         : [encodeInstruction(st.mnemonic, st.operands, symbols)];
 
+      const source = st.text.replace(/\s+/g, ' '); // the line as written, spaces collapsed
       parts.forEach((p, k) => {
         const pc = st.pc + 4 * k;
         instructions.push({
-          index: (pc - TEXT_BASE) / 4, pc, line: st.line, text: st.text,
+          index: (pc - TEXT_BASE) / 4, pc, line: st.line, source, text: formatInstruction(p),
           op: p.op, format: p.format,
           rs: p.rs, rt: p.rt, rd: p.rd, imm: p.imm,
           target: p.target, targetAddress: p.targetAddress,

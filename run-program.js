@@ -1,7 +1,7 @@
 // node run-program.js            -> built-in sample
 // node run-program.js my.asm     -> your own file
 import { readFileSync, writeFileSync } from 'node:fs';
-import { assemble } from './core/assembler/assembler.js';
+import { assemble } from './src/parser/index.js';
 
 const SAMPLE = `.data
 array: .word 10, 20, 30, 40

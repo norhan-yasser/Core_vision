@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, TEXT_BASE, DATA_BASE } from '../core/assembler/assembler.js';
-import { parseRegister } from '../core/assembler/registers.js';
-import { getControlSignals } from '../core/control/controlUnit.js';
+import { assemble, TEXT_BASE, DATA_BASE, parseRegister } from '../src/parser/index.js';
+import { getControlSignals } from '../src/control/controlUnit.js';
 
 // ops allowed by pipeline-contracts.md
 const CONTRACT_OPS = new Set(['ADD', 'ADDI', 'SUB', 'AND', 'OR', 'XOR', 'NOR', 'ANDI', 'ORI', 'LUI',
@@ -30,6 +29,7 @@ function assertContract(p) {
     assert.equal(ins.pc, TEXT_BASE + 4 * i);
     assert.ok(Number.isInteger(ins.line));
     assert.equal(typeof ins.text, 'string');
+    assert.equal(typeof ins.source, 'string');
     assert.ok(CONTRACT_OPS.has(ins.op), `op ${ins.op} is not in the contract`);
     for (const r of ['rs', 'rt', 'rd']) assert.ok(ins[r] === null || (ins[r] >= 0 && ins[r] <= 31));
     assert.ok(ins.imm === null || Number.isInteger(ins.imm));
@@ -44,7 +44,8 @@ test('example from the task file', () => {
   const [a, b] = p.instructions;
   assert.equal(a.op, 'ADDI'); assert.equal(a.rs, 0); assert.equal(a.rt, 8);
   assert.equal(a.imm, 5); assert.equal(a.line, 3); assert.equal(a.fromPseudo, true);
-  assert.equal(a.text, 'li $t0, 5');
+  assert.equal(a.source, 'li $t0, 5');
+  assert.equal(a.text, 'addi $t0, $zero, 5');
   assert.equal(b.op, 'ADD'); assert.equal(b.rs, 8); assert.equal(b.rt, 0);
   assert.equal(b.rd, 16); assert.equal(b.line, 4); assert.equal(b.fromPseudo, false);
   assert.equal(b.pc, TEXT_BASE + 4);
@@ -95,7 +96,8 @@ j top`;
   assert.equal(p.instructions.length, 19);
   assertContract(p);
   assert.equal(p.instructions[1].op, 'ADD');
-  assert.equal(p.instructions[1].text, 'addu $t0,$t1,$t2'); // text keeps what the user wrote
+  assert.equal(p.instructions[1].source, 'addu $t0,$t1,$t2'); // source keeps what the user wrote
+  assert.equal(p.instructions[1].text, 'add $t0, $t1, $t2');  // text is the real instruction
   assert.equal(p.instructions[3].op, 'SUB');
   assert.deepEqual(new Set(p.instructions.map((i) => i.op)),
     new Set(['ADD', 'SUB', 'AND', 'OR', 'XOR', 'NOR', 'ADDI', 'ANDI', 'ORI', 'LUI', 'LW', 'SW', 'BEQ', 'BNE', 'JAL', 'JR', 'J']));
@@ -185,4 +187,60 @@ test('control signals work directly on assemble() output', () => {
   assert.equal(sig('addi $t0,$t0,1').ALUSrc, 1);
   assert.equal(sig('nop').RegWrite, 0);                                        // nop does nothing
   assert.deepEqual(getControlSignals(null), getControlSignals(undefined));     // bubble
+});
+
+// ---- text (real instruction) and source (what the user wrote) ----
+
+test('text/source: li expands to addi, source keeps the pseudo line', () => {
+  const [ins] = assemble('        li   $t2, 0').instructions;
+  assert.equal(ins.text, 'addi $t2, $zero, 0');
+  assert.equal(ins.source, 'li $t2, 0');
+  assert.equal(ins.fromPseudo, true);
+});
+
+test('text/source: la becomes two instructions, different text, same source', () => {
+  const p = assemble('.data\nvalue: .word 21\n.text\nla   $s0, value');
+  assert.deepEqual(p.errors, []);
+  const [hi, lo] = p.instructions;
+  assert.equal(p.instructions.length, 2);
+  assert.equal(hi.text, 'lui $at, 0x1001');
+  assert.equal(lo.text, 'ori $s0, $at, 0x0000');
+  assert.equal(hi.source, 'la $s0, value');
+  assert.equal(lo.source, 'la $s0, value');
+  assert.ok(hi.fromPseudo && lo.fromPseudo);
+});
+
+test('text: one format per instruction kind', () => {
+  const p = assemble([
+    'FUNC: add $t1,$t0,$t0',
+    'lw $t0, 0($s0)',
+    'sw $t2, 4($s0)',
+    'INNER: bne $t0, $t1, INNER',
+    'j END',
+    'jal FUNC',
+    'jr $ra',
+    'andi $t0, $t1, 255',
+    'nop',
+    'END: addi $t0, $t0, -1',
+  ].join('\n'));
+  assert.deepEqual(p.errors, []);
+  assert.deepEqual(p.instructions.map((i) => i.text), [
+    'add $t1, $t0, $t0',
+    'lw $t0, 0($s0)',
+    'sw $t2, 4($s0)',
+    'bne $t0, $t1, INNER',
+    'j END',
+    'jal FUNC',
+    'jr $ra',
+    'andi $t0, $t1, 0x00ff',
+    'nop',
+    'addi $t0, $t0, -1',
+  ]);
+});
+
+test('text/source: a normal instruction has the same text and source', () => {
+  const [ins] = assemble('   addi   $t0,  $t0, 1   # comment').instructions;
+  assert.equal(ins.text, 'addi $t0, $t0, 1');
+  assert.equal(ins.source, 'addi $t0, $t0, 1');
+  assert.equal(ins.fromPseudo, false);
 });

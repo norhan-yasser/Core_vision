@@ -1,7 +1,7 @@
 // controlUnit.js — getControlSignals(instruction) + descriptions for the Control Signals page
 // Takes an instruction from assemble() (uses `instr.op`). null / bubble -> all zeros
 
-import { ISA } from '../assembler/isa.js';
+import { ISA } from '../parser/isa.js';
 
 const base = (over = {}) => ({
   RegDst: 0, RegWrite: 0, ALUSrc: 0, ALUOp: '00',
