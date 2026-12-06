@@ -1,0 +1,10 @@
+{
+  "name": "corevision-instruction-execution",
+  "version": "1.0.0",
+  "description": "CoreVision MIPS Instruction Execution module (Datapath Components + Reference Simulator)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test"
+  }
+}
