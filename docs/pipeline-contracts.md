@@ -7,19 +7,27 @@
 | `index` | number | 0, 1, 2 ... |
 | `pc` | number | `0x00400000 + 4 * index` |
 | `line` | number | source line in the editor |
-| `text` | string | assembled text, e.g. `addi $t0, $t0, 1` |
+| `source` | string | the line as the user wrote it (spaces collapsed), e.g. `li $t2, 0` |
+| `text` | string | the real instruction after pseudo expansion, e.g. `addi $t2, $zero, 0` |
 | `op` | string | `ADD ADDI SUB AND OR XOR NOR ANDI ORI LUI LW SW BEQ BNE J JAL JR NOP` |
 | `rs`, `rt`, `rd` | number or null | register **numbers** 0..31 |
 | `imm` | number or null | |
 | `targetAddress` | number or null | branches and jumps |
+| `fromPseudo` | boolean | `true` when the instruction comes from a pseudo-instruction (`li`, `la`, `move`, `nop`) |
+| `format` | string (optional) | `R`, `I` or `J` |
+| `target` | string or null (optional) | label name for branches and jumps, e.g. `INNER` |
+
+A pseudo-instruction that expands to several instructions (e.g. `la`) gives each one its own `text`; they all share the same `source` and `line`.
 
 ## 2. From the Exec Engine
 
 - `new RegisterFile()` → `read(n)`, `write(n, v)`, `snapshot()`
+  `read` must get a register number: pass `ins.rs ?? 0` / `ins.rt ?? 0`, never `null`.
 - `new Memory(dataSegment)` → `loadWord(addr)`, `storeWord(addr, v)`, `snapshot()`
 - `executeInstruction(instr, valA, valB)` → `{ aluResult, branchTaken, branchTarget, memAddress, writeData }`
   **Pure: it must not write any register or memory.**
-- `execute(program)` → `{ finalRegisters, finalMemory, trace, instructionsExecuted }` (reference result)
+- `execute(program, maxSteps)` → `{ instructionsExecuted, steps, trace, finalRegisters, finalMemory }` (reference result)
+  Each step also has `memoryAccess`: `{ type, address, value }` or `null`.
 
 ## 3. From the Predictor
 
@@ -55,7 +63,7 @@ config = { forwarding: true, branchResolution: "EX" }
 
 ### Final
 
-`{ registers, memory, cycles, retired, fetched, flushed, stallCycles }`
+`{ registers, memory, cycles, retired, fetched, flushed, stallCycles, branches, mispredictions }`
 
 ## 5. Timing rules
 

@@ -316,7 +316,7 @@ Samples: Simple loop, Conditional branches, Nested loops, Alternating pattern, D
     "branches": 10, "mispredictions": 5, "accuracy": 50, "mispredictionRate": 50
   },
   "final": { "registers": { … }, "memory": {}, "cycles": 38, "retired": 26,
-             "fetched": 34, "flushed": 8, "stallCycles": 0 },
+             "fetched": 34, "flushed": 8, "stallCycles": 0, "branches": 10, "mispredictions": 5 },
   "check": { "matchesReference": true }
 }
 ```
@@ -343,9 +343,12 @@ Samples: Simple loop, Conditional branches, Nested loops, Alternating pattern, D
   "predictorState": { "type": "twoBit", "table": [1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1] },
   "retired": 1,
   "events": [
+    "addi $t1, $zero, 4 retired",
+    "Forward $t0 from EX/MEM to ALU input A (bne $t0, $t1, INNER)",
+    "Forward $t1 from MEM/WB to ALU input B (bne $t0, $t1, INNER)",
     "bne $t0, $t1, INNER resolved: Taken, predicted Not taken → MISPREDICT",
-    "Flush 2 wrong-path instruction(s), redirect PC to 0x00400010",
-    "addi $t1, $zero, 4 retired"
+    "bne $t2, $t3, OUTER fetched → predict Not taken",
+    "Flush 2 wrong-path instruction(s), redirect PC to 0x00400010"
   ]
 }
 ```
