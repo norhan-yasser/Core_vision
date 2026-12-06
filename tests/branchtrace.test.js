@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createPipeline } from "../src/pipeline/pipeline.js";
-import { buildBranchTrace, validateTrace } from "../src/trace/branchTrace.js";
+import { createPipeline } from "../src/pipeline/index.js";
+import { buildBranchTrace, validateTrace, compareTraces, replayOnPredictor } from "../src/trace/branchTrace.js";
+import { SAMPLES, execute, createPredictor, runOnTrace } from "../src/fakes/index.js";
 
 const BASE = 0x00400000;
 const at = (i) => BASE + 4 * i;
@@ -30,33 +31,90 @@ const program = {
 const { snapshots, final } = createPipeline({ program }).run();
 const trace = buildBranchTrace(snapshots, program);
 
-test("عدد الـ branches = 10 ويطابق final.branches", () => {
+test("nested loop has 10 branches, same as final.branches", () => {
   assert.equal(trace.length, 10);
   assert.equal(trace.length, final.branches);
 });
 
-test("ترتيب النتايج الفعلية (taken / not taken)", () => {
+test("actual outcomes come in execution order (taken / not taken)", () => {
   const T = true, N = false;
   assert.deepEqual(trace.map((t) => t.taken), [T, T, T, N, T, T, T, T, N, N]);
 });
 
-test("الـ seq متسلسل والـ pc بترتيب التنفيذ", () => {
-  assert.deepEqual(trace.map((t) => t.seq), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+test("n counts from 1 and pc follows execution order", () => {
+  assert.deepEqual(trace.map((t) => t.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   assert.equal(trace[0].pc, at(5));
   assert.equal(trace[4].pc, at(7));
 });
 
-test("الـ target والـ nextPc صح", () => {
-  assert.equal(trace[0].targetAddress, at(4));
+test("target and nextPc are correct", () => {
+  assert.equal(trace[0].target, at(4));
   assert.equal(trace[0].nextPc, at(4));
   assert.equal(trace[3].nextPc, at(5) + 4);
   assert.equal(trace[9].nextPc, at(7) + 4);
 });
 
-test("validateTrace بترجع true", () => {
+test("validateTrace returns true", () => {
   assert.equal(validateTrace(trace, final), true);
 });
 
-test("الـ backward branch متعلّم صح", () => {
+test("every loop branch is marked backward", () => {
   assert.ok(trace.every((t) => t.backward === true));
+});
+
+test("each entry has the execute().trace fields, then op, cycle, nextPc and backward", () => {
+  assert.deepEqual(Object.keys(trace[0]), ["n", "pc", "text", "target", "taken", "op", "cycle", "nextPc", "backward"]);
+  assert.equal(trace[0].op, "BNE");
+  assert.equal(trace[0].opcode, undefined);
+  assert.equal(trace[0].seq, undefined);
+  assert.equal(trace[0].targetAddress, undefined);
+});
+
+for (const sample of SAMPLES) {
+  test(`pipeline trace matches execute().trace for ${sample.id}`, () => {
+    const prog = sample.program;
+    const r = createPipeline({ program: prog, predictor: createPredictor("twoBit", {}), config: { forwarding: true } }).run(10000);
+    const pipelineTrace = buildBranchTrace(r.snapshots, prog);
+    const reference = execute(prog).trace;
+    assert.deepEqual(compareTraces(pipelineTrace, reference), { match: true });
+    assert.equal(validateTrace(pipelineTrace, r.final, reference), true);
+  });
+}
+
+test("runOnTrace on this trace gives btfnt 70% on the nested loop", () => {
+  const prog = SAMPLES.find((s) => s.id === "nested-loop").program;
+  const r = createPipeline({ program: prog, predictor: null, config: { forwarding: true } }).run(10000);
+  const t = buildBranchTrace(r.snapshots, prog);
+  assert.equal(runOnTrace(createPredictor("btfnt", {}), t).accuracy, 70);
+  assert.equal(replayOnPredictor(t, createPredictor("btfnt", {})).accuracy, 70);
+});
+
+test("compareTraces reports the first mismatch with n, expected and actual", () => {
+  const reference = execute(program).trace;
+  const changed = trace.map((t) => ({ ...t }));
+  changed[3].taken = !changed[3].taken;
+  assert.deepEqual(compareTraces(changed, reference), {
+    match: false,
+    firstMismatch: {
+      n: 4,
+      expected: { pc: at(5), taken: false, target: at(4) },
+      actual: { pc: at(5), taken: true, target: at(4) },
+    },
+  });
+  assert.equal(validateTrace(trace, final, reference), true);
+  assert.equal(validateTrace(changed.map((t) => ({ ...t, nextPc: t.taken ? t.target : t.pc + 4 })), final, reference), false);
+});
+
+test("compareTraces reports the first missing branch when lengths differ", () => {
+  const reference = execute(program).trace;
+  const result = compareTraces(trace.slice(0, 7), reference);
+  assert.equal(result.match, false);
+  assert.equal(result.firstMismatch.n, 8);
+  assert.equal(result.firstMismatch.actual, null);
+  assert.deepEqual(result.firstMismatch.expected, { pc: at(5), taken: true, target: at(4) });
+});
+
+test("a different program throws a clear TRACE_ERROR instead of a TypeError", () => {
+  const other = { instructions: program.instructions.slice(0, 3), data: [] };
+  assert.throws(() => buildBranchTrace(snapshots, other), /TRACE_ERROR: no instruction at pc 0x00400014/);
 });

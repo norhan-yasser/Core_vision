@@ -1,11 +1,11 @@
-import { createPipeline } from "../src/pipeline/pipeline.js";
-import { buildBranchTrace, validateTrace } from "../src/trace/branchTrace.js";
+import { createPipeline } from "../src/pipeline/index.js";
+import { buildBranchTrace, validateTrace, compareTraces } from "../src/trace/branchTrace.js";
+import { execute } from "../src/fakes/index.js";
 
 const BASE = 0x00400000;
 const at = (i) => BASE + 4 * i;
 const R = { zero: 0, t0: 8, t1: 9, t2: 10, t3: 11, s0: 16 };
 
-// نفس برنامج nested بتاع demo.js
 const list = [
   { op: "ADDI", rt: R.t2, rs: 0, imm: 0, text: "li   $t2, 0" },
   { op: "ADDI", rt: R.t3, rs: 0, imm: 2, text: "li   $t3, 2" },
@@ -30,12 +30,14 @@ const { snapshots, final } = createPipeline({ program }).run();
 const trace = buildBranchTrace(snapshots, program);
 
 console.table(trace.map((t) => ({
-  seq: t.seq,
+  n: t.n,
   cycle: t.cycle,
   pc: "0x" + t.pc.toString(16),
   text: t.text,
   taken: t.taken,
-  target: "0x" + t.targetAddress.toString(16),
+  target: "0x" + t.target.toString(16),
   nextPc: "0x" + t.nextPc.toString(16),
 })));
-console.log("valid:", validateTrace(trace, final));
+const reference = execute(program).trace;
+console.log("valid:", validateTrace(trace, final, reference));
+console.log("compare with execute().trace:", compareTraces(trace, reference));
