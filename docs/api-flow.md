@@ -2,7 +2,7 @@
 
 The frontend lives in `frontend/`. Every API call goes through `frontend/src/api/client.js`.
 
-Until the API exists, the app answers from mock JSON in `frontend/src/mocks/` (`VITE_USE_MOCK=true`). Those files are complete examples of every response below; when in doubt about a shape, compare against them. To use the real server, put `VITE_USE_MOCK=false` and `VITE_API_URL=http://localhost:3000` in `frontend/.env.local`.
+Until the API exists, the app answers from mock JSON in `frontend/src/mocks/` (`VITE_USE_MOCK=true`). Those files are complete examples of every response below; when in doubt about a shape, compare against them. To use the real server, put `VITE_USE_MOCK=false` and `VITE_API_URL=http://localhost:3001` in `frontend/.env.local`.
 
 The server does all the work in one request and returns everything: every execution step, every pipeline cycle. Play, pause, step, back and reset run in the browser by moving an index over that data, so there are no step endpoints.
 
@@ -26,7 +26,7 @@ Changing the config clears the results on screen, so every run is sent with the 
 - Registers are numbers 0–31 inside `instructions`, and names (`"$t0"`) in steps and snapshots. Register objects always contain all 32 registers.
 - `.text` starts at `0x00400000` (`pc = 0x00400000 + 4 × index`); `.data` starts at `0x10010000`.
 - Percentages are 0–100 and can have decimals (`66.67`).
-- Enable CORS: the frontend runs on port 5173 and the API on 3000.
+- Enable CORS: the frontend runs on port 5173 and the API on 3001.
 
 ### Errors
 
