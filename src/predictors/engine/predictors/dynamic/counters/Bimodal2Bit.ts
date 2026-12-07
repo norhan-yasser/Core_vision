@@ -18,6 +18,7 @@ import type { PredictorRecovery } from '../../../core/types/PredictorRecovery.js
 import type { PredictorMetadata } from '../../../core/types/PredictorMetadata.js';
 import { CounterTable } from '../../../shared/counters/CounterTable.js';
 import { Indexing } from '../../../shared/indexing/Indexing.js';
+import { selectSquashed } from '../../../shared/squash/selectSquashed.js';
 import { assertPowerOfTwo, validateConfigNumber } from '../../../utils/Validation.js';
 
 export const BIMODAL_2BIT_METADATA: PredictorMetadata = {
@@ -101,5 +102,15 @@ export class Bimodal2Bit extends AbstractBranchPredictor {
     reset(): void {
         this.table.reset();
         this.clearPending();
+    }
+
+    getState(): { readonly type: 'twoBit'; readonly table: number[] } {
+        return { type: 'twoBit', table: Array.from(this.table.snapshot()) };
+    }
+
+    squash(dynamicIds: readonly string[]): void {
+        for (const context of selectSquashed(this.pendingContextsSnapshot(), dynamicIds)) {
+            this.forgetPendingContext(context.branch.dynamicId);
+        }
     }
 }

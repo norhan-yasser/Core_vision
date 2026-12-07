@@ -3,12 +3,12 @@
  *
  * This module reproduces Strategy 6 from James E. Smith's 1981 study. The
  * predictor uses a direct-mapped RAM with one outcome bit per entry. The
- * branch instruction's word address is reduced to an m-bit table index by
- * XORing its low m bits with the next m bits. The paper's illustrated
+ * branch instruction's word address modulo the table size selects the entry,
+ * (pc >>> 2) % tableSize, as in the simulator's contract. The paper's illustrated
  * configuration uses m = 4, giving sixteen one-bit entries.
  *
  * Prediction:
- * - Read the single bit selected by the Smith XOR address hash.
+ * - Read the single bit selected by (pc >>> 2) % tableSize.
  * - Interpret zero as Not Taken and one as Taken.
  *
  * Training:
@@ -20,7 +20,7 @@
  * Scope and limitations:
  * - This is the direction-prediction table described by Strategy 6, not a
  *   complete processor front end or branch-target buffer.
- * - Aliasing is intentional: static branches with the same hashed index share
+ * - Aliasing is intentional: static branches with the same index share
  *   the same most-recent-outcome bit.
  * - The 16-entry default reproduces the paper's illustrated table size; a
  *   user-selected table size is a parameterized experiment, not that exact
@@ -33,21 +33,23 @@ import type { BranchResolution } from '../../../core/types/BranchResolution.js';
 import type { PredictorRecovery } from '../../../core/types/PredictorRecovery.js';
 import type { PredictorMetadata } from '../../../core/types/PredictorMetadata.js';
 import { CounterTable } from '../../../shared/counters/CounterTable.js';
-import { Indexing } from '../../../shared/indexing/Indexing.js';
+import { selectSquashed } from '../../../shared/squash/selectSquashed.js';
 import { assertPowerOfTwo, validateConfigNumber } from '../../../utils/Validation.js';
+
+const wordIndex = (pc: number, size: number): number => (pc >>> 2) % size;
 
 /** Metadata and exact default table configuration for Smith Strategy 6. */
 export const ONE_BIT_BHT_METADATA: PredictorMetadata = {
     id: 'one-bit-bht',
     displayName: 'One-Bit BHT (Smith Strategy 6)',
     family: 'dynamic',
-    description: 'One-bit last-outcome table indexed by Smith\'s XOR-folded branch-address hash.',
+    description: 'One-bit last-outcome table indexed by (pc >>> 2) % tableSize to match the simulator project contract, not by Smith\'s XOR-folded address hash.',
     implementationStatus: 'complete',
-    researchFidelity: 'paper-configuration-faithful',
+    researchFidelity: 'not-a-paper-reproduction',
     researchEvidence: [{
-        sourceKind: 'published-paper', result: 'matches',
+        sourceKind: 'published-paper', result: 'partial-match',
         url: 'https://www.engineering.iastate.edu/~zzhang/courses/cpre585-f03/reading/smith-isca81-bpred.pdf',
-        details: 'The 16-entry default is the Strategy 6 illustration in Smith Figure 7. The table uses one last-outcome bit per hashed branch address; the paper permits all-zero or all-one initialization, and this implementation selects all-zero. No author-code differential run is claimed.',
+        details: 'Follows the Strategy 6 idea from Smith Figure 7: one last-outcome bit per table entry, overwritten with every resolved outcome, 16 entries by default, all-zero initialization. It diverges from the paper in the index: entries are selected by (pc >>> 2) % tableSize, as the simulator project contract requires, instead of Smith\'s XOR of the low m word-address bits with the next m bits. It is therefore not a reproduction of the paper configuration. No author-code differential run is claimed.',
     }],
     enabled: true,
     defaultConfig: {
@@ -80,8 +82,9 @@ export const ONE_BIT_BHT_METADATA: PredictorMetadata = {
     requiredStaticMetadata: [],
     requiredInputs: ['branch-pc', 'branch-outcome'],
     limitations: [
-        'Static branches that collide in the address hash share one outcome bit.',
+        'Static branches that collide in (pc >>> 2) % tableSize share one outcome bit.',
         'Changing the default 16-entry table changes the paper evaluation configuration.',
+        'The index is (pc >>> 2) % tableSize, required by the simulator project contract; Smith Strategy 6 uses an XOR-folded address hash.',
     ],
     paperReference: 'James E. Smith, A Study of Branch Prediction Strategies, ISCA 1981, Strategy 6, pp. 135–148.',
     paper: {
@@ -114,14 +117,14 @@ export class OneBitBHT extends AbstractBranchPredictor {
 
     predict(branch: BranchInfo) {
         this.validatePredictionRequest(branch);
-        const index = Indexing.smithXor(branch.pc, this.tableSize);
+        const index = wordIndex(branch.pc, this.tableSize);
         const value = this.table.read(index);
         return this.issuePrediction(branch, value === 1, {
             state: { index },
             debugInfo: {
                 tableIndex: index,
                 historyBit: value,
-                hash: 'low-m-word-address-bits XOR next-m-word-address-bits',
+                indexRule: '(pc >>> 2) % tableSize',
             },
         });
     }
@@ -141,5 +144,15 @@ export class OneBitBHT extends AbstractBranchPredictor {
     reset(): void {
         this.table.reset();
         this.clearPending();
+    }
+
+    getState(): { readonly type: 'oneBit'; readonly table: number[] } {
+        return { type: 'oneBit', table: Array.from(this.table.snapshot()) };
+    }
+
+    squash(dynamicIds: readonly string[]): void {
+        for (const context of selectSquashed(this.pendingContextsSnapshot(), dynamicIds)) {
+            this.forgetPendingContext(context.branch.dynamicId);
+        }
     }
 }

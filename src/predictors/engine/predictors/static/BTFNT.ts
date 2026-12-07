@@ -20,6 +20,7 @@
 
 import { getMips32FallThroughAddress, type BranchInfo } from '../../core/types/BranchInfo.js';
 import { StaticPredictor } from './base/StaticPredictorBase.js';
+import { selectSquashed } from '../../shared/squash/selectSquashed.js';
 import type { PredictorMetadata } from '../../core/types/PredictorMetadata.js';
 
 /**
@@ -70,5 +71,15 @@ export class BTFNT extends StaticPredictor {
             taken: backward,
             reason: backward ? 'Target is below the fall-through address (backward edge).' : 'Target is at or above the fall-through address (forward edge).',
         };
+    }
+
+    getState(): { readonly type: 'btfnt' } {
+        return { type: 'btfnt' };
+    }
+
+    squash(dynamicIds: readonly string[]): void {
+        for (const context of selectSquashed(this.pendingContextsSnapshot(), dynamicIds)) {
+            this.forgetPendingContext(context.branch.dynamicId);
+        }
     }
 }

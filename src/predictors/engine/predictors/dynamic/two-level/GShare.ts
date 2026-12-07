@@ -23,6 +23,7 @@ import type { PendingPredictionContext } from '../../../core/base/AbstractBranch
 import { CounterTable } from '../../../shared/counters/CounterTable.js';
 import { Indexing } from '../../../shared/indexing/Indexing.js';
 import { GlobalHistoryPredictor } from '../base/GlobalHistoryPredictor.js';
+import { selectSquashed } from '../../../shared/squash/selectSquashed.js';
 import type { PredictorMetadata } from '../../../core/types/PredictorMetadata.js';
 import type { BranchResolution } from '../../../core/types/BranchResolution.js';
 
@@ -148,5 +149,21 @@ export class GShare extends GlobalHistoryPredictor {
     /** Restores predictor-specific tables and state to their initial values. */
     protected override resetCore(): void {
         this.table.reset();
+    }
+
+    getState(): { readonly type: 'gshare'; readonly ghr: number; readonly historyBits: number; readonly table: number[] } {
+        return {
+            type: 'gshare',
+            ghr: Number(this.history.value),
+            historyBits: this.history.bits,
+            table: Array.from(this.table.snapshot()),
+        };
+    }
+
+    squash(dynamicIds: readonly string[]): void {
+        const squashed = selectSquashed(this.pendingContextsSnapshot(), dynamicIds);
+        const [oldest] = squashed;
+        if (oldest) this.history.restore(oldest.checkpoint as bigint);
+        for (const context of squashed) this.forgetPendingContext(context.branch.dynamicId);
     }
 }

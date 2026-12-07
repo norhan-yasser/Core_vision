@@ -15,6 +15,7 @@
  */
 
 import { StaticPredictor } from './base/StaticPredictorBase.js';
+import { selectSquashed } from '../../shared/squash/selectSquashed.js';
 import type { PredictorMetadata } from '../../core/types/PredictorMetadata.js';
 
 /**
@@ -61,5 +62,15 @@ export class AlwaysTaken extends StaticPredictor {
             taken: true,
             reason: 'Fixed taken policy.',
         };
+    }
+
+    getState(): { readonly type: 'alwaysTaken' } {
+        return { type: 'alwaysTaken' };
+    }
+
+    squash(dynamicIds: readonly string[]): void {
+        for (const context of selectSquashed(this.pendingContextsSnapshot(), dynamicIds)) {
+            this.forgetPendingContext(context.branch.dynamicId);
+        }
     }
 }

@@ -15,6 +15,7 @@ import { CounterTable } from '../../../shared/counters/CounterTable.js';
 import { LocalHistoryTable } from '../../../shared/history/LocalHistoryTable.js';
 import { GlobalHistoryPredictor } from '../base/GlobalHistoryPredictor.js';
 import { validateConfigNumber } from '../../../utils/Validation.js';
+import { selectSquashed } from '../../../shared/squash/selectSquashed.js';
 import type { PredictorMetadata } from '../../../core/types/PredictorMetadata.js';
 import type { BranchResolution } from '../../../core/types/BranchResolution.js';
 import type { PredictorRecovery } from '../../../core/types/PredictorRecovery.js';
@@ -29,7 +30,11 @@ interface TournamentState {
     readonly globalPrediction: boolean;
     readonly localHistory: bigint;
     readonly localHistoryCheckpoint: LocalHistorySnapshot;
+    readonly chosen: Chosen;
+    readonly chosenBefore: Chosen | null;
 }
+
+type Chosen = 'local' | 'global';
 
 export const TOURNAMENT_METADATA: PredictorMetadata = {
     id: 'tournament',
@@ -71,6 +76,7 @@ export class Tournament extends GlobalHistoryPredictor {
     private readonly globalPattern: CounterTable;
     private readonly chooser: CounterTable;
     private readonly localPatternTableSize: number;
+    private chosen: Chosen | null = null;
 
     constructor(config: Readonly<Record<string, unknown>> = {}) {
         super(TOURNAMENT_METADATA, { ...config, counterBits: 2 });
@@ -99,9 +105,12 @@ export class Tournament extends GlobalHistoryPredictor {
         // Alpha 21264-style speculative local history: a younger branch at
         // this PC must observe the older branch's predicted direction.
         this.localHistory.push(branch.pc, taken);
+        const chosenBefore = this.chosen;
+        const chosen: Chosen = useGlobal ? 'global' : 'local';
+        this.chosen = chosen;
         return {
             taken,
-            state: { pc: branch.pc, chooserIndex, localPatternIndex, globalIndex, localPrediction, globalPrediction, localHistory, localHistoryCheckpoint } satisfies TournamentState,
+            state: { pc: branch.pc, chooserIndex, localPatternIndex, globalIndex, localPrediction, globalPrediction, localHistory, localHistoryCheckpoint, chosen, chosenBefore } satisfies TournamentState,
             debugInfo: {
                 localHistory: localHistory.toString(2), localPatternIndex, localPrediction,
                 globalHistory: globalHistory.toString(2), globalIndex, globalPrediction,
@@ -123,6 +132,7 @@ export class Tournament extends GlobalHistoryPredictor {
         const state = context.state as TournamentState;
         this.localHistory.restore(state.localHistoryCheckpoint);
         this.localHistory.push(state.pc, recovery.actualTaken);
+        this.chosen = state.chosen;
     }
 
     protected override resetCore(): void {
@@ -130,5 +140,39 @@ export class Tournament extends GlobalHistoryPredictor {
         this.localPattern.reset();
         this.globalPattern.reset();
         this.chooser.reset();
+        this.chosen = null;
+    }
+
+    getState(): {
+        readonly type: 'tournament';
+        readonly ghr: number;
+        readonly localHistory: number[];
+        readonly localTable: number[];
+        readonly globalTable: number[];
+        readonly selector: number[];
+        readonly chosen: Chosen | null;
+    } {
+        const histories = this.localHistory.snapshot();
+        return {
+            type: 'tournament',
+            ghr: Number(this.history.value),
+            localHistory: Array.from({ length: this.localHistory.entries }, (_, i) => Number(histories.get(i) ?? 0n)),
+            localTable: Array.from(this.localPattern.snapshot()),
+            globalTable: Array.from(this.globalPattern.snapshot()),
+            selector: Array.from(this.chooser.snapshot()),
+            chosen: this.chosen,
+        };
+    }
+
+    squash(dynamicIds: readonly string[]): void {
+        const squashed = selectSquashed(this.pendingContextsSnapshot(), dynamicIds);
+        const [oldest] = squashed;
+        if (oldest) {
+            const state = oldest.state as TournamentState;
+            this.history.restore(oldest.checkpoint as bigint);
+            this.localHistory.restore(state.localHistoryCheckpoint);
+            this.chosen = state.chosenBefore;
+        }
+        for (const context of squashed) this.forgetPendingContext(context.branch.dynamicId);
     }
 }
