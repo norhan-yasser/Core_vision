@@ -34,6 +34,8 @@ A pseudo-instruction that expands to several instructions (e.g. `la`) gives each
 - `predict(pc, targetAddress)` → boolean
 - `update(pc, actualTaken)`
 - `getState()` → object for display
+- `squash()` (optional): the pipeline calls `predictor.squash?.()` after every flush (misprediction or `jr`), after `update`.
+  At that point every prediction still waiting for `update` is on the wrong path: cancel all of them and restore any history to what it was before they were predicted.
 
 ## 4. From the Pipeline to the Backend
 
