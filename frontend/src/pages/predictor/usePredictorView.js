@@ -37,7 +37,7 @@ export function usePredictorView(view, selectedPredictor) {
       const tr = runResult?.trace?.[currentBranch] ?? null
       const instr = (runResult?.program?.instructions ?? []).find((i) => i.pc === pb?.pc)
       const state = pb?.stateAfter ?? null
-      const size = state?.table?.length ?? state?.localTable?.length ?? tableSize
+      const size = state?.table?.length ?? tableSize
       return {
         predictor: sel.predictor,
         result: sel,
@@ -66,7 +66,7 @@ export function usePredictorView(view, selectedPredictor) {
       const instructions = pipelineResult?.program?.instructions ?? []
       const state = snap.predictorState ?? null
       const prevState = prev?.predictorState ?? null
-      const size = state?.table?.length ?? state?.localTable?.length ?? tableSize
+      const size = state?.table?.length ?? tableSize
       const predictor = state?.type ?? configPredictor
 
       // history: every branch resolved up to now

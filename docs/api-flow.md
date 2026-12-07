@@ -1,8 +1,8 @@
 # Frontend ↔ API
 
-The frontend lives in `frontend/`. Every API call goes through `frontend/src/api/client.js`.
+The frontend lives in `frontend/`. Every API call goes through `frontend/src/api/client.js`. The backend lives on the `backend/integration` branch (`npm start`, port 3001); its own reference is `docs/API.md` on that branch.
 
-Until the API exists, the app answers from mock JSON in `frontend/src/mocks/` (`VITE_USE_MOCK=true`). Those files are complete examples of every response below; when in doubt about a shape, compare against them. To use the real server, put `VITE_USE_MOCK=false` and `VITE_API_URL=http://localhost:3000` in `frontend/.env.local`.
+With `VITE_USE_MOCK=true` the app answers from mock JSON in `frontend/src/mocks/`. To use the backend, put `VITE_USE_MOCK=false` and `VITE_API_URL=http://localhost:3001` in `frontend/.env.local`.
 
 The server does all the work in one request and returns everything: every execution step, every pipeline cycle. Play, pause, step, back and reset run in the browser by moving an index over that data, so there are no step endpoints.
 
@@ -22,11 +22,12 @@ Changing the config clears the results on screen, so every run is sent with the 
 ## Conventions
 
 - JSON in and out. Successful responses have `ok: true`, except `GET /api/samples`, which returns a bare array.
+- `GET /api/health` returns `{ ok: true }`. The UI doesn't call it.
 - All numbers are JSON numbers. Addresses are decimal (`4194324`); the UI formats them as hex.
 - Registers are numbers 0–31 inside `instructions`, and names (`"$t0"`) in steps and snapshots. Register objects always contain all 32 registers.
 - `.text` starts at `0x00400000` (`pc = 0x00400000 + 4 × index`); `.data` starts at `0x10010000`.
 - Percentages are 0–100 and can have decimals (`66.67`).
-- Enable CORS: the frontend runs on port 5173 and the API on 3000.
+- Enable CORS: the frontend runs on port 5173 and the API on 3001.
 
 ### Errors
 
@@ -37,27 +38,40 @@ Any endpoint can return:
   "ok": false,
   "error": {
     "code": "COMPILE_ERROR",
-    "message": "Assembly failed: 1 error",
+    "message": "The program has errors.",
     "details": [{ "line": 3, "message": "Unknown register $t12" }]
   }
 }
 ```
 
-Codes: `EMPTY_SOURCE`, `COMPILE_ERROR`, `RUNTIME_ERROR`, `UNKNOWN_PREDICTOR`, `INVALID_CONFIG`, `STEP_LIMIT`, `CYCLE_LIMIT`, `PIPELINE_MISMATCH`, `INTERNAL_ERROR`.
+| Code | HTTP | When |
+|---|---|---|
+| `EMPTY_SOURCE` | 400 | `source` missing or blank |
+| `COMPILE_ERROR` | 400 | assembly failed; `details: [{ line, message }]` |
+| `RUNTIME_ERROR` | 400 | e.g. unaligned `lw`/`sw` |
+| `UNKNOWN_PREDICTOR` | 400 | unknown name, or `predictors` empty / not an array |
+| `INVALID_CONFIG` | 400 | `tableSize` not 8/16/32/64, `historyBits` not 1–8, `forwarding` not boolean |
+| `STEP_LIMIT` | 400 | `/api/run` went past `maxSteps` |
+| `CYCLE_LIMIT` | 400 | pipeline went past `maxCycles` |
+| `INVALID_JSON` | 400 | malformed request body |
+| `NOT_FOUND` | 404 | unknown route |
+| `PIPELINE_MISMATCH` | 500 | pipeline registers differ from the reference execution |
+| `INTERNAL_ERROR` | 500 | anything else |
+| `NETWORK_ERROR` | — | frontend only: the server can't be reached |
 
-The UI shows `message` in a toast. For `COMPILE_ERROR` and `RUNTIME_ERROR` it also underlines each `details[].line` (1-based) in the editor, so include line numbers when you have them. `details` can be `[]`.
+The UI shows `message` in a toast. For `COMPILE_ERROR` and `RUNTIME_ERROR` it also underlines each `details[].line` (1-based) in the editor. `details` is only sent with `COMPILE_ERROR` today (see open points).
 
 ## Shared types
 
 Types are written in TypeScript-like notation.
 
 ```ts
-type Predictor = 'alwaysTaken' | 'alwaysNotTaken' | 'btfnt' | 'oneBit' | 'twoBit' | 'gshare' | 'tournament'
+type Predictor = 'alwaysTaken' | 'alwaysNotTaken' | 'btfnt' | 'oneBit' | 'twoBit' | 'gshare'
 
 Config {
   tableSize: 8 | 16 | 32 | 64
-  counterBits: 1 | 2 | 3            // twoBit, gshare, tournament (oneBit is always 1 bit)
-  historyBits: 1..8                 // gshare, tournament
+  counterBits: 1 | 2 | 3            // twoBit, gshare (oneBit is always 1 bit)
+  historyBits: 1..8                 // gshare
   initialState: 0..2^counterBits-1  // 2 bits: 0 SNT, 1 WNT, 2 WT, 3 ST
   forwarding: boolean
   branchResolution: 'EX'            // fixed for now
@@ -85,10 +99,6 @@ PredictorState =
   | { type: 'alwaysTaken' | 'alwaysNotTaken' | 'btfnt' }
   | { type: 'oneBit' | 'twoBit', table: number[] }   // tableSize counters
   | { type: 'gshare', ghr: number, historyBits: number, table: number[] }
-  | { type: 'tournament', ghr: number, historyBits: number,
-      localHistory: number[], localTable: number[], globalTable: number[],
-      selector: number[],                          // 0–1 use local, 2–3 use global
-      chosen: 'local' | 'global' | null }          // component used last; null before the first branch
 ```
 
 A counter predicts taken when its value is at least `2^(bits-1)`. The UI highlights table entry `(pc >> 2) mod tableSize`, or `((pc >> 2) XOR ghr) mod tableSize` for gshare.
@@ -119,7 +129,7 @@ Request: `{ source: string }`
 
 ### POST /api/run (trace mode)
 
-Request: `{ source: string, predictors: Predictor[], config: Config }`. `predictors` has at least one entry.
+Request: `{ source: string, predictors: Predictor[], config: Config, maxSteps?: number }`. `predictors` needs at least one entry, otherwise `UNKNOWN_PREDICTOR`. `maxSteps` defaults to 10000; the frontend doesn't send it.
 
 ```ts
 {
@@ -128,7 +138,7 @@ Request: `{ source: string, predictors: Predictor[], config: Config }`. `predict
   execution: {
     instructionsExecuted: number
     steps: Step[]                       // one per executed instruction
-    finalRegisters: Registers           // non-zero registers only
+    finalRegisters: Registers           // all 32; the UI lists only the non-zero ones
   }
   trace: { n: number, pc: number, text: string, target: number, taken: boolean }[]   // every executed branch, n from 1
   results: PredictorResult[]            // same order as the request's predictors
@@ -184,8 +194,12 @@ Request: `{ source: string, predictor: Predictor, config: Config, maxCycles: num
   program: { instructions: Instruction[] }
   snapshots: Snapshot[]                 // snapshots[k].cycle === k + 1
   metrics: Metrics
-  final: { registers, memory, cycles, retired, fetched, flushed, stallCycles }   // not used by the UI yet
-  check: { matchesReference: boolean }  // false → the UI shows a warning
+  final: {                              // not used by the UI yet
+    registers: Registers
+    memory: { [address: string]: number }   // hex keys: { "0x10010000": 3 }
+    cycles, retired, fetched, flushed, stallCycles, branches, mispredictions: number
+  }
+  check: { matchesReference: boolean }  // always true on success; a mismatch comes back as PIPELINE_MISMATCH (500)
 }
 
 Metrics {
@@ -227,7 +241,7 @@ Stage {
 }
 ```
 
-Timing the UI assumes (from `docs/pipeline-contracts.md` on the `pipeline/step6-snapshot-contract` branch):
+Timing the UI assumes (from `docs/pipeline-contracts.md` on the `backend/integration` branch):
 - Branches are predicted in IF and resolved in EX; a mispredict flushes 2 instructions.
 - A load-use hazard costs 1 stall cycle.
 - EX/MEM forwarding wins over MEM/WB, and `$zero` is never forwarded.
@@ -268,26 +282,27 @@ Metrics for that whole run: `totalCycles 38, retiredInstructions 26, fetched 34,
 
 ### POST /api/pipeline/compare
 
-Request: `{ source: string, predictors: Predictor[], config: Config }`. The Compare page sends the same body to `/api/run` at the same time.
+Request: `{ source: string, predictors: Predictor[], config: Config, maxCycles?: number }`. The Compare page sends the same body to `/api/run` at the same time. `maxCycles` defaults to 10000; the frontend doesn't send it.
 
 ```ts
 {
   ok: true
   results: { predictor: Predictor, metrics: Metrics }[]   // no snapshots
-  winner: Predictor
+  winner: Predictor                     // fewest totalCycles; on a tie, the first in request order
 }
 ```
 
-The mocks pick the winner by fewest cycles, then fewest mispredictions. The backend decides the rule; the UI only displays `winner`.
+The UI only displays `winner`; it doesn't recompute it.
 
 ## Open points
 
-1. **`controlSignals`.** The engine doesn't produce it yet. The Signals page expects:
+These are on the backend side.
+
+1. **`controlSignals` isn't sent yet.** The Signals page expects:
    ```json
    { "ID": { "RegDst": 1, "RegWrite": 1, "ALUSrc": 0, "ALUOp": "10", "MemRead": 0, "MemWrite": 0,
              "MemToReg": 0, "Branch": 0, "Jump": 0 },
      "EX": { "...": 0 }, "MEM": { "...": 0 }, "WB": null }
    ```
-   Values are `0`, `1` or `"X"`, `ALUOp` is `"00" | "01" | "10" | "11" | "XX"`, and a stage is `null` when it is empty or flushed. Without the field the page shows "Control signals not available yet". Confirm or propose another shape.
-2. **Tournament indexing.** The UI assumes the selector and local history are indexed by `(pc >> 2) mod size`, the local table by `localHistory[i] mod size`, and the global table by `ghr mod size`. It also reads `historyBits` from the state.
-3. **`final.memory` keys** aren't defined yet. The mocks use decimal address strings (`{ "268500992": 3 }`). The UI doesn't read `final` today.
+   Values are `0`, `1` or `"X"`, `ALUOp` is `"00" | "01" | "10" | "11" | "XX"`, and a stage is `null` when it is empty or flushed. Without the field the page shows "Control signals not available yet". The backend's test that checks the exact snapshot fields (`tests/pipeline.step6.test.js`) needs updating when this is added.
+2. **`RUNTIME_ERROR` has no `details`.** Adding `details: [{ line, message }]` (the instruction's `line`) lets the editor underline the failing line instead of only showing a toast.

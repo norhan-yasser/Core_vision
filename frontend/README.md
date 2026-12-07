@@ -18,7 +18,7 @@ npm run lint       # oxlint
 | Variable | Default (`.env.development`) | Meaning |
 |---|---|---|
 | `VITE_USE_MOCK` | `true` | `true` → answers come from `src/mocks/*.json` after 300 ms; `false` → real `fetch` |
-| `VITE_API_URL` | `http://localhost:3000` | Base URL of the Express backend |
+| `VITE_API_URL` | `http://localhost:3001` | Base URL of the Express backend |
 
 To use the real backend, create `frontend/.env.local` with `VITE_USE_MOCK=false` (see `.env.example`) and restart `npm run dev`. That is the only change needed. In mock mode a **MOCK** button in the toolbar opens a dev menu (force the compile-error mock, see which scenario answers). See [`src/mocks/README.md`](src/mocks/README.md) for what the mock files contain and where they come from.
 
