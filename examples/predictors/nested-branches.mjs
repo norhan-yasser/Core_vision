@@ -1,4 +1,4 @@
-import { PipelineBranchPredictor } from '../dist/index.js';
+import { PipelineBranchPredictor } from '../../dist/predictors/index.js';
 
 // Always-Not-Taken makes the example's prediction outcomes deterministic.
 const predictor = new PipelineBranchPredictor('always-not-taken');

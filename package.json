@@ -4,8 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:predictors": "node -e \"import('node:fs').then(fs => fs.rmSync('dist/predictors', { recursive: true, force: true }))\" && tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "pretest": "npm run build:predictors",
     "test": "node --test",
+    "prestart": "npm run build:predictors",
     "demo": "node scripts/demo.js",
-    "start": "node src/server/app.js"
+    "start": "node src/server/app.js",
+    "benchmark:synthetic": "npm run build:predictors && node scripts/benchmark-synthetic.mjs"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
   }
 }

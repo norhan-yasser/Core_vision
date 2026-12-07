@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CompareBranchPredictors } from '../dist/index.js';
+import { CompareBranchPredictors } from '../../dist/predictors/index.js';
 
 const trace = [
   { pc: 0x1000, opcode: 'BEQ', targetAddress: 0x1100, actualTaken: false },

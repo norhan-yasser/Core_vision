@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { getPredictorCatalog } from '../dist/registry/PredictorCatalog.js';
+import { getPredictorCatalog } from '../../dist/predictors/registry/PredictorCatalog.js';
 
-const algorithmGuide = await readFile(new URL('../docs/algorithms.md', import.meta.url), 'utf8');
-const usageGuide = await readFile(new URL('../docs/usage.md', import.meta.url), 'utf8');
-const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+const algorithmGuide = await readFile(new URL('../../docs/predictors/algorithms.md', import.meta.url), 'utf8');
+const usageGuide = await readFile(new URL('../../docs/predictors/usage.md', import.meta.url), 'utf8');
+const readme = await readFile(new URL('../../docs/predictors/README.md', import.meta.url), 'utf8');
 
 test('algorithm guide documents every enabled predictor ID', () => {
   for (const predictor of getPredictorCatalog()) {

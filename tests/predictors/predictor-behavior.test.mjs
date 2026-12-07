@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PipelineBranchPredictor } from '../dist/index.js';
+import { PipelineBranchPredictor } from '../../dist/predictors/index.js';
 
 function predict(predictor, overrides = {}) {
   return predictor.predict({

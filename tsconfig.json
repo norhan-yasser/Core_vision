@@ -11,12 +11,12 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "outDir": "dist",
-    "rootDir": "src",
+    "outDir": "dist/predictors",
+    "rootDir": "src/predictors/engine",
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/predictors/engine/**/*.ts"],
   "exclude": ["node_modules", "dist", "tests", "examples"]
 }

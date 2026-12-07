@@ -1,4 +1,4 @@
-import { CompareBranchPredictors } from '../dist/index.js';
+import { CompareBranchPredictors } from '../../dist/predictors/index.js';
 
 const trace = [
   { pc: 0x1000, opcode: 'BNE', targetAddress: 0x0ff0, actualTaken: true },

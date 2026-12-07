@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve, isAbsolute, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CompareBranchPredictors } from '../dist/index.js';
+import { CompareBranchPredictors } from '../dist/predictors/index.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_TRACE = 'bimodal-mix';
@@ -13,7 +13,7 @@ function printHelp() {
   console.log(`Usage: npm run benchmark:synthetic -- [options]
 
 Options:
-  --trace <name|path>        Workload name from data/manifest.json or a JSONL file path.
+  --trace <name|path>        Workload name from data/predictors/manifest.json or a JSONL file path.
   --predictors <id,id,...>   Comma-separated predictor IDs.
   --warmup <count>           Initial branches trained but excluded from metrics (default: 0).
   --limit <count>            Maximum branches measured after warm-up (default: remainder).
@@ -78,10 +78,10 @@ function parseCount(value, optionName) {
 }
 
 async function resolveTracePath(traceArgument) {
-  const manifestPath = resolve(ROOT, 'data/manifest.json');
+  const manifestPath = resolve(ROOT, 'data/predictors/manifest.json');
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
   const workload = manifest.workloads.find((item) => item.name === traceArgument);
-  if (workload) return resolve(ROOT, 'data', workload.file);
+  if (workload) return resolve(ROOT, 'data/predictors', workload.file);
 
   const candidate = isAbsolute(traceArgument)
     ? traceArgument

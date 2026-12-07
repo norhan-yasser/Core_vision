@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as publicApi from '../dist/index.js';
-import { PipelineBranchPredictor } from '../dist/index.js';
+import * as publicApi from '../../dist/predictors/index.js';
+import { PipelineBranchPredictor } from '../../dist/predictors/index.js';
 
 const branch = (pc, targetAddress = pc + 0x40, opcode = 'BEQ') => ({ pc, opcode, targetAddress });
 

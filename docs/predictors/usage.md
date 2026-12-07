@@ -14,19 +14,13 @@ From the project root:
 
 ```bash
 npm install
-npm run build
+npm run build:predictors
 npm test
 ```
 
-`npm run build` creates `dist/`. The test command builds first and then runs the Node.js test suite. Do not edit `dist/` manually; it is generated from `src/`.
+`npm run build:predictors` creates `dist/predictors/`. `npm test` builds first and then runs the Node.js test suite. Do not edit `dist/` manually; it is generated from `src/predictors/engine/`.
 
-To consume the package from another local project, build it and install the repository directory:
-
-```bash
-npm install /path/to/branch-engine
-```
-
-When using a GitHub checkout, install from the checked-out folder or a Git URL supported by npm. The package's supported runtime entry points are exported from the package root only.
+The engine is now part of the simulator project, not a separate package. There is nothing to install on its own: build it with `npm run build:predictors` (`npm test` and `npm start` run this step automatically), then import it from `dist/predictors/index.js`. The simulator itself uses it through `src/predictors/index.js`.
 
 ## 2. Public API at a glance
 
@@ -630,13 +624,13 @@ For comparisons, supply `measuredInstructionCount` for the same measurement inte
 
 ## 7. Examples and bundled data
 
-After `npm run build`, run:
+After `npm run build:predictors`, run:
 
 ```bash
-node examples/pipeline-session.mjs
-node examples/nested-branches.mjs
-node examples/pipeline-recovery.mjs
-node examples/compare-trace.mjs
+node examples/predictors/pipeline-session.mjs
+node examples/predictors/nested-branches.mjs
+node examples/predictors/pipeline-recovery.mjs
+node examples/predictors/compare-trace.mjs
 ```
 
 - `pipeline-session.mjs`: basic fetch prediction and execute update.
@@ -644,7 +638,7 @@ node examples/compare-trace.mjs
 - `pipeline-recovery.mjs`: a mispredicted parent; every younger descendant becomes stale automatically.
 - `compare-trace.mjs`: evaluates multiple predictors with a warm-up window.
 
-The `data/` folder contains 18 deterministic synthetic JSONL workloads (8,192 branches each; 147,456 total) and `data/manifest.json`. They exercise fixed bias, alternating outcomes, loops, local/global/long history, path correlation, aliasing, phase changes, fetch blocks, call/return, register-related and memory-related contexts. They are regression workloads, not a published benchmark suite.
+The `data/predictors/` folder contains 18 deterministic synthetic JSONL workloads (8,192 branches each; 147,456 total) and `data/predictors/manifest.json`. They exercise fixed bias, alternating outcomes, loops, local/global/long history, path correlation, aliasing, phase changes, fetch blocks, call/return, register-related and memory-related contexts. They are regression workloads, not a published benchmark suite.
 
 Run a synthetic benchmark:
 

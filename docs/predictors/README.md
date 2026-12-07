@@ -21,7 +21,7 @@ A TypeScript branch-direction prediction library for an in-order MIPS32 pipeline
 
 ```bash
 npm install
-npm run build
+npm run build:predictors
 npm test
 ```
 
@@ -110,15 +110,15 @@ The usage guide describes every public class method, constructor input, result f
 Build first, then run:
 
 ```bash
-node examples/pipeline-session.mjs
-node examples/nested-branches.mjs
-node examples/pipeline-recovery.mjs
-node examples/compare-trace.mjs
+node examples/predictors/pipeline-session.mjs
+node examples/predictors/nested-branches.mjs
+node examples/predictors/pipeline-recovery.mjs
+node examples/predictors/compare-trace.mjs
 ```
 
 ## Synthetic benchmark workloads
 
-`data/manifest.json` lists 18 deterministic workloads, each with 8,192 branches (147,456 branch records total). The datasets include fixed-direction branches, alternating behavior, loop exits, nested loops, local/global/long history, path correlation, aliasing, phase changes, fetch-block contexts, call/return, register-dependent and memory-stride patterns.
+`data/predictors/manifest.json` lists 18 deterministic workloads, each with 8,192 branches (147,456 branch records total). The datasets include fixed-direction branches, alternating behavior, loop exits, nested loops, local/global/long history, path correlation, aliasing, phase changes, fetch-block contexts, call/return, register-dependent and memory-stride patterns.
 
 Run a workload against selected predictors:
 

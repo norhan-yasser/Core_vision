@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PipelineBranchPredictor } from '../dist/index.js';
-import { getPredictorCatalog } from '../dist/registry/PredictorCatalog.js';
+import { PipelineBranchPredictor } from '../../dist/predictors/index.js';
+import { getPredictorCatalog } from '../../dist/predictors/registry/PredictorCatalog.js';
 
 test('the documented catalog has 41 unique, enabled predictors', () => {
   const catalog = getPredictorCatalog();
