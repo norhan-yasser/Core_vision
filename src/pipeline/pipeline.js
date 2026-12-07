@@ -188,6 +188,7 @@ export function createPipeline({ program, predictor = null, config = {} }) {
     }
 
     if (pendingUpdate && predictor) predictor.update(pendingUpdate.pc, pendingUpdate.actual);
+    if (flush && predictor) predictor.squash?.();
 
     snapshots.push({
       cycle,
