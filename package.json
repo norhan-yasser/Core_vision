@@ -9,6 +9,7 @@
     "pretest": "npm run build:predictors",
     "test": "node --test",
     "prestart": "npm run build:predictors",
+    "predemo": "npm run build:predictors",
     "demo": "node scripts/demo.js",
     "start": "node src/server/app.js",
     "smoke": "node scripts/smoke.js",

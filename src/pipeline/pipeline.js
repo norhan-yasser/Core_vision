@@ -1,4 +1,4 @@
-import { RegisterFile, Memory, REG_NAMES, executeInstruction } from "./_stubs.js";
+import { RegisterFile, Memory, REG_NAMES, executeInstruction } from "../exec/index.js";
 import { TIMING_RULES } from "./contracts.js";
 import { forwardingUnit } from "./forwarding.js";
 import { detectHazard } from "./hazards.js";
