@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createPipeline } from "../src/pipeline/pipeline.js";
-import { AlwaysTaken, AlwaysNotTaken } from "../src/pipeline/_stubs.js";
+import { AlwaysTaken, AlwaysNotTaken } from "./helpers/predictors.js";
 
 const BASE = 0x00400000;
 const at = (i) => BASE + 4 * i;

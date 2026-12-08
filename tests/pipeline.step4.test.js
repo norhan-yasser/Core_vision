@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createPipeline } from "../src/pipeline/pipeline.js";
-import { AlwaysNotTaken } from "../src/pipeline/_stubs.js";
+import { AlwaysNotTaken } from "./helpers/predictors.js";
 
 const BASE = 0x00400000;
 const DATA = 0x10010000;

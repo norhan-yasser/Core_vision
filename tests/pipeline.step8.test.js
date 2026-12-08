@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createPipeline, computeMetrics } from "../src/pipeline/index.js";
-import { AlwaysTaken, AlwaysNotTaken, TwoBit } from "../src/pipeline/_stubs.js";
+import { AlwaysTaken, AlwaysNotTaken, TwoBit } from "./helpers/predictors.js";
 
 const at = (i) => 0x00400000 + 4 * i;
 const addi = (rt, rs, imm) => ({ op: "ADDI", rt, rs, imm, text: "addi" });

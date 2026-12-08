@@ -1,5 +1,5 @@
 import { createPipeline } from "../src/pipeline/pipeline.js";
-import { AlwaysTaken, AlwaysNotTaken, TwoBit } from "../src/pipeline/_stubs.js";
+import { createPredictor } from "../src/predictors/index.js";
 
 const BASE = 0x00400000;
 const at = (i) => BASE + 4 * i;
@@ -34,9 +34,9 @@ const PROGRAMS = {
 };
 
 const PREDICTORS = {
-  alwaysTaken: () => new AlwaysTaken(),
-  alwaysNotTaken: () => new AlwaysNotTaken(),
-  twoBit: () => new TwoBit(),
+  alwaysTaken: () => createPredictor("alwaysTaken", {}),
+  alwaysNotTaken: () => createPredictor("alwaysNotTaken", {}),
+  twoBit: () => createPredictor("twoBit", {}),
 };
 
 const args = process.argv.slice(2);

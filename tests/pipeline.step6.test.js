@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createPipeline } from "../src/pipeline/pipeline.js";
-import { TwoBit } from "../src/pipeline/_stubs.js";
+import { TwoBit } from "./helpers/predictors.js";
 
 const mock = JSON.parse(readFileSync(new URL("../mock/snapshots.json", import.meta.url), "utf8"));
 
