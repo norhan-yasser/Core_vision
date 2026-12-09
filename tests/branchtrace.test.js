@@ -1,8 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createPipeline } from "../src/pipeline/index.js";
-import { buildBranchTrace, validateTrace, compareTraces, replayOnPredictor } from "../src/trace/branchTrace.js";
-import { SAMPLES, execute, createPredictor, runOnTrace } from "../src/fakes/index.js";
+import { buildBranchTrace, validateTrace, compareTraces, replayOnPredictor } from "../src/trace/index.js";
+import { SAMPLES, getSample } from "../src/samples/index.js";
+import { execute } from "../src/exec/index.js";
+import { assemble } from "../src/parser/index.js";
+import { createPredictor, runOnTrace } from "../src/predictors/index.js";
 
 const BASE = 0x00400000;
 const at = (i) => BASE + 4 * i;
@@ -72,7 +75,7 @@ test("each entry has the execute().trace fields, then op, cycle, nextPc and back
 
 for (const sample of SAMPLES) {
   test(`pipeline trace matches execute().trace for ${sample.id}`, () => {
-    const prog = sample.program;
+    const prog = assemble(sample.source);
     const r = createPipeline({ program: prog, predictor: createPredictor("twoBit", {}), config: { forwarding: true } }).run(10000);
     const pipelineTrace = buildBranchTrace(r.snapshots, prog);
     const reference = execute(prog).trace;
@@ -82,7 +85,7 @@ for (const sample of SAMPLES) {
 }
 
 test("runOnTrace on this trace gives btfnt 70% on the nested loop", () => {
-  const prog = SAMPLES.find((s) => s.id === "nested-loop").program;
+  const prog = assemble(SAMPLES.find((s) => s.id === "nested-loop").source);
   const r = createPipeline({ program: prog, predictor: null, config: { forwarding: true } }).run(10000);
   const t = buildBranchTrace(r.snapshots, prog);
   assert.equal(runOnTrace(createPredictor("btfnt", {}), t).accuracy, 70);
@@ -117,4 +120,10 @@ test("compareTraces reports the first missing branch when lengths differ", () =>
 test("a different program throws a clear TRACE_ERROR instead of a TypeError", () => {
   const other = { instructions: program.instructions.slice(0, 3), data: [] };
   assert.throws(() => buildBranchTrace(snapshots, other), /TRACE_ERROR: no instruction at pc 0x00400014/);
+});
+
+test("nested loop on the real modules gives TTTNTTTTNN", () => {
+  const program = assemble(getSample("nested-loop").source);
+  const pattern = execute(program).trace.map((b) => (b.taken ? "T" : "N")).join("");
+  assert.equal(pattern, "TTTNTTTTNN");
 });

@@ -1,6 +1,6 @@
 import { createPipeline } from "../src/pipeline/index.js";
 import { buildBranchTrace, validateTrace, compareTraces } from "../src/trace/branchTrace.js";
-import { execute } from "../src/fakes/index.js";
+import { execute } from "../src/exec/index.js";
 
 const BASE = 0x00400000;
 const at = (i) => BASE + 4 * i;
