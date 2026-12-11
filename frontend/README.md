@@ -49,13 +49,13 @@ src/
 
 All colors are defined once in [`tailwind.config.js`](tailwind.config.js), which `src/index.css` loads with `@config`.
 
-| Palette | `night` #051F20 · `deep` #0B2B26 · `pine` #163832 · `moss` #235347 · `sage` #8EB69B · `mint` #DAF1DE |
+| Palette | `night` #0B132B · `deep` #1C2541 · `pine` #2B3B56 · `moss` #3A506B · `sage` #5BC0DE · `mint` #F4D6B0 |
 |---|---|
 | Correct prediction | `correct` green |
 | Mispredict / flush / error | `wrong` red |
 | Stall | `stall` amber |
 | Forwarding | `fwd` violet (dashed in SVG) |
-| Taken / Not taken | `taken` orange / `nottaken` blue |
+| Taken / Not taken | `taken` orange #D97706 / `nottaken` blue |
 | Changed value | `changed` cyan (800 ms glow) |
 | Current cycle / selection | `highlight` outline |
 

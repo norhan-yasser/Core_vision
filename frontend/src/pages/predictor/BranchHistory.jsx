@@ -20,7 +20,7 @@ export default function BranchHistory({ history, predictor, onJump, currentPosit
   }, [history])
 
   if (!history.length) return <p className="text-sm text-fog">No branch has been resolved yet.</p>
-  const color = PREDICTOR_COLORS[predictor] ?? '#8EB69B'
+  const color = PREDICTOR_COLORS[predictor] ?? '#5BC0DE'
 
   return (
     <div className="space-y-4">

@@ -17,7 +17,7 @@ export const predictorLabel = (p) => PREDICTOR_LABELS[p] ?? p ?? '—'
 
 /**
  * Categorical identity color per predictor (fixed order, validated with the dataviz
- * validator against the #0B2B26 surface: CVD ΔE ≥ 10.1, normal-vision ΔE ≥ 19.4, ≥ 3:1).
+ * validator against the #1C2541 surface: CVD ΔE ≥ 10.1, normal-vision ΔE ≥ 19.4, ≥ 3:1).
  * Color follows the predictor everywhere — never its rank.
  */
 export const PREDICTOR_COLORS = {

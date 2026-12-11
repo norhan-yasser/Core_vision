@@ -3,7 +3,7 @@ import { PREDICTORS, PREDICTOR_COLORS, predictorLabel } from '../../lib/predicto
 // Semantic colors from tailwind.config.js, needed as raw hex by Recharts.
 export const STALL_HEX = '#FBBF24'
 export const FLUSH_HEX = '#F87171'
-export const SURFACE_HEX = '#0B2B26'
+export const SURFACE_HEX = '#1C2541'
 
 /**
  * One row per predictor present in runResult (accuracy) and/or compareResult (cycles).
@@ -22,7 +22,7 @@ export function buildRows(runResult, compareResult) {
     return {
       predictor: p,
       label: predictorLabel(p),
-      color: PREDICTOR_COLORS[p] ?? '#8EB69B',
+      color: PREDICTOR_COLORS[p] ?? '#5BC0DE',
       accuracy: r && judged > 0 ? r.accuracy : null,
       correct: r?.correct ?? null,
       incorrect: r?.incorrect ?? null,

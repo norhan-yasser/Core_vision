@@ -75,14 +75,14 @@ export const mipsLanguage = StreamLanguage.define({
 
 // Syntax colors: palette tones + neutral tints only (semantic colors are reserved for simulation meaning).
 export const SYNTAX = {
-  opcode: '#DAF1DE',
-  pseudo: '#B5DCC0',
-  register: '#A3D9C2',
-  number: '#E2D8BC',
-  label: '#F4FBF5',
-  labelRef: '#C3E0CC',
-  directive: '#8EB69B',
-  comment: '#6E9884',
+  opcode: '#F4D6B0',
+  pseudo: '#E8C79B',
+  register: '#9FD8EC',
+  number: '#E9B77C',
+  label: '#FBF1E3',
+  labelRef: '#C3E3F0',
+  directive: '#5BC0DE',
+  comment: '#8496B0',
 }
 
 const highlight = HighlightStyle.define([
@@ -91,7 +91,7 @@ const highlight = HighlightStyle.define([
   { tag: t.variableName, color: SYNTAX.register },
   { tag: t.number, color: SYNTAX.number },
   { tag: t.labelName, color: SYNTAX.label, fontWeight: '700' },
-  { tag: t.special(t.labelName), color: SYNTAX.labelRef, textDecoration: 'underline dotted rgb(142 182 155 / 0.55)', textUnderlineOffset: '3px' },
+  { tag: t.special(t.labelName), color: SYNTAX.labelRef, textDecoration: 'underline dotted rgb(91 192 222 / 0.55)', textUnderlineOffset: '3px' },
   { tag: t.meta, color: SYNTAX.directive },
   { tag: t.lineComment, color: SYNTAX.comment, fontStyle: 'italic' },
   { tag: t.punctuation, color: SYNTAX.comment },
@@ -102,25 +102,25 @@ const squiggle = encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="6" height="3"><path d="m0 3 l2 -2 l1 0 l2 2 l1 0" stroke="#F87171" fill="none" stroke-width="1.2"/></svg>`,
 )
 const errorDot = encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#F87171" stroke="#051F20" stroke-width="5"/></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#F87171" stroke="#0B132B" stroke-width="5"/></svg>`,
 )
 
 const chrome = EditorView.theme(
   {
-    '&': { backgroundColor: '#0B2B26', color: '#DAF1DE', fontSize: '13px', height: '100%' },
+    '&': { backgroundColor: '#1C2541', color: '#F4D6B0', fontSize: '13px', height: '100%' },
     '.cm-scroller': { fontFamily: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace', lineHeight: '1.65' },
-    '.cm-content': { caretColor: '#DAF1DE', padding: '10px 0' },
-    '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#DAF1DE', borderLeftWidth: '2px' },
+    '.cm-content': { caretColor: '#F4D6B0', padding: '10px 0' },
+    '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#F4D6B0', borderLeftWidth: '2px' },
     '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
-      backgroundColor: 'rgb(142 182 155 / 0.28) !important',
+      backgroundColor: 'rgb(91 192 222 / 0.28) !important',
     },
-    '.cm-activeLine': { backgroundColor: 'rgb(22 56 50 / 0.55)' },
-    '.cm-gutters': { backgroundColor: '#082522', color: '#6E9884', border: 'none', borderRight: '1px solid #163832' },
-    '.cm-activeLineGutter': { backgroundColor: '#163832', color: '#DAF1DE' },
+    '.cm-activeLine': { backgroundColor: 'rgb(43 59 86 / 0.55)' },
+    '.cm-gutters': { backgroundColor: '#141C36', color: '#8496B0', border: 'none', borderRight: '1px solid #2B3B56' },
+    '.cm-activeLineGutter': { backgroundColor: '#2B3B56', color: '#F4D6B0' },
     '.cm-lineNumbers .cm-gutterElement': { padding: '0 8px 0 12px' },
-    '.cm-matchingBracket': { backgroundColor: 'rgb(142 182 155 / 0.25)', outline: 'none' },
+    '.cm-matchingBracket': { backgroundColor: 'rgb(91 192 222 / 0.25)', outline: 'none' },
     // Linked-view highlight (hovered instruction anywhere in the app)
-    '.cv-hl-line': { backgroundColor: 'rgb(218 241 222 / 0.09)', boxShadow: 'inset 2px 0 0 #DAF1DE' },
+    '.cv-hl-line': { backgroundColor: 'rgb(244 214 176 / 0.09)', boxShadow: 'inset 2px 0 0 #F4D6B0' },
     // Stage badges gutter
     '.cv-stage-gutter .cm-gutterElement': { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 6px' },
     '.cv-stages': { display: 'inline-flex', gap: '3px' },
@@ -130,9 +130,9 @@ const chrome = EditorView.theme(
       lineHeight: '15px',
       padding: '0 4px',
       borderRadius: '4px',
-      color: '#8EB69B',
-      backgroundColor: 'rgb(142 182 155 / 0.15)',
-      boxShadow: 'inset 0 0 0 1px rgb(142 182 155 / 0.45)',
+      color: '#5BC0DE',
+      backgroundColor: 'rgb(91 192 222 / 0.15)',
+      boxShadow: 'inset 0 0 0 1px rgb(91 192 222 / 0.45)',
     },
     '.cv-stage-spacer': { visibility: 'hidden' },
     '.cv-stage-flushed': {
@@ -144,7 +144,7 @@ const chrome = EditorView.theme(
     // Lint (compile errors) in palette colors
     '.cm-lintRange-error': { backgroundImage: `url("data:image/svg+xml,${squiggle}")`, backgroundColor: 'rgb(248 113 113 / 0.08)' },
     '.cm-lint-marker-error': { content: `url("data:image/svg+xml,${errorDot}")` },
-    '.cm-tooltip': { backgroundColor: '#051F20', border: '1px solid #235347', borderRadius: '8px', color: '#DAF1DE' },
+    '.cm-tooltip': { backgroundColor: '#0B132B', border: '1px solid #3A506B', borderRadius: '8px', color: '#F4D6B0' },
     '.cm-tooltip-lint': { padding: '2px 0' },
     '.cm-diagnostic': { padding: '4px 10px' },
     '.cm-diagnostic-error': { borderLeft: '3px solid #F87171' },
