@@ -1,4 +1,7 @@
-import { assemble, execute, createPredictor, runOnTrace, PREDICTOR_NAMES, SAMPLES } from "../fakes/index.js";
+import { assemble } from "../parser/index.js";
+import { execute } from "../exec/index.js";
+import { createPredictor, runOnTrace, PREDICTOR_NAMES } from "../predictors/index.js";
+import { SAMPLES } from "../samples/index.js";
 import { createPipeline, computeMetrics } from "../pipeline/index.js";
 
 const TABLE_SIZES = [8, 16, 32, 64];

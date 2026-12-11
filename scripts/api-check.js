@@ -47,7 +47,7 @@ async function main() {
   check("instructions have pc, op, text", c.body?.instructions?.every((i) => typeof i.pc === "number" && i.op && i.text));
   const e1 = await call("POST", "/api/compile", { source: "   " });
   check("empty source → 400 EMPTY_SOURCE", e1.status === 400 && e1.body?.error?.code === "EMPTY_SOURCE", `${e1.status} ${e1.body?.error?.code}`);
-  const e2 = await call("POST", "/api/compile", { source: "ERROR" });
+  const e2 = await call("POST", "/api/compile", { source: "li $t0, 1\nli $t1, 2\nadd $t2, $t0, $t99" });
   check("bad code → 400 COMPILE_ERROR with line", e2.status === 400 && e2.body?.error?.code === "COMPILE_ERROR" && e2.body?.error?.details?.[0]?.line > 0,
     `${e2.status} ${e2.body?.error?.code}`);
   const e3 = await call("POST", "/api/compile", {});
