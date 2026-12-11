@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as h from "../src/server/handlers.js";
-import { SAMPLES } from "../src/fakes/index.js";
+import { SAMPLES } from "../src/samples/index.js";
 
 const nested = SAMPLES.find((s) => s.id === "nested-loop").source;
 const loadUse = SAMPLES.find((s) => s.id === "load-use").source;
@@ -9,7 +9,7 @@ const loadUse = SAMPLES.find((s) => s.id === "load-use").source;
 test("GET /api/samples returns the sample list", () => {
   const { status, body } = h.samples();
   assert.equal(status, 200);
-  assert.ok(body.length >= 3);
+  assert.equal(body.length, 7);
   assert.deepEqual(Object.keys(body[0]).sort(), ["description", "id", "name", "source"]);
 });
 
@@ -27,8 +27,8 @@ test("compile: empty source is 400 EMPTY_SOURCE", () => {
   assert.equal(body.error.code, "EMPTY_SOURCE");
 });
 
-test("compile: source containing ERROR gives a fake COMPILE_ERROR on line 3", () => {
-  const { status, body } = h.compile({ source: "ERROR" });
+test("compile: an unknown register gives COMPILE_ERROR on its line", () => {
+  const { status, body } = h.compile({ source: "li $t0, 1\nli $t1, 2\nadd $t2, $t0, $t99" });
   assert.equal(status, 400);
   assert.equal(body.error.code, "COMPILE_ERROR");
   assert.equal(body.error.details[0].line, 3);
