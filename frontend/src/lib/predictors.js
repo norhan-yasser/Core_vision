@@ -32,8 +32,9 @@ export const PREDICTOR_COLORS = {
 
 export const STATIC_PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt']
 export const TABLE_PREDICTORS = ['oneBit', 'twoBit', 'gshare', 'tournament']
-export const COUNTER_PREDICTORS = ['gshare', 'tournament'] // counterBits applies
-export const HISTORY_PREDICTORS = ['gshare', 'tournament'] // historyBits applies
+export const COUNTER_PREDICTORS = ['gshare', 'tournament']
+export const HISTORY_PREDICTORS = ['gshare', 'tournament']
+export const INITIAL_STATE_PREDICTORS = ['twoBit', 'gshare']
 
 export const isStatic = (p) => STATIC_PREDICTORS.includes(p)
 
@@ -53,7 +54,6 @@ export const PREDICTOR_DESCRIPTIONS = {
   tournament: 'A local predictor and a global predictor compete; a selector table learns which one to trust per branch.',
 }
 
-/** Number of bits in a counter for this predictor (oneBit is always 1, twoBit always 2). */
 export const counterBitsFor = (predictor, counterBits) => (predictor === 'oneBit' ? 1 : predictor === 'twoBit' ? 2 : counterBits)
 
 const LABELS = { 1: ['NT', 'T'], 2: ['SNT', 'WNT', 'WT', 'ST'] }

@@ -214,7 +214,6 @@ export default function Predictor() {
   const historyBits = state?.historyBits ?? s.historyBits
   const staticPred = isStatic(predictor) || (state && !state.table && !state.localTable)
 
-  // FSM: the counter used now (tournament → the chosen component's entry)
   let fsmTable = state?.table ?? null
   let fsmPrevTable = prevState?.table ?? null
   let fsmIndex = v?.usedIndex ?? null

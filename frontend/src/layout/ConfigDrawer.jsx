@@ -9,6 +9,7 @@ import {
   TABLE_PREDICTORS,
   COUNTER_PREDICTORS,
   HISTORY_PREDICTORS,
+  INITIAL_STATE_PREDICTORS,
   initialStateOptions,
   initialStateBits,
   PREDICTOR_DESCRIPTIONS,
@@ -54,6 +55,7 @@ export default function ConfigDrawer() {
   const usesTable = [...inUse].some((p) => TABLE_PREDICTORS.includes(p))
   const usesCounters = [...inUse].some((p) => COUNTER_PREDICTORS.includes(p))
   const usesHistory = [...inUse].some((p) => HISTORY_PREDICTORS.includes(p))
+  const usesInitialState = [...inUse].some((p) => INITIAL_STATE_PREDICTORS.includes(p))
 
   const togglePredictor = (p) => {
     const has = config.predictors.includes(p)
@@ -151,8 +153,8 @@ export default function ConfigDrawer() {
             </Field>
           )}
 
-          {usesTable && (
-            <Field label="Initial state" htmlFor="cfg-init" help="Value every counter starts with before the first branch. Labels follow the counter bits.">
+          {usesInitialState && (
+            <Field label="Initial state" htmlFor="cfg-init" help="Value every counter starts with before the first branch (2-bit, GShare).">
               <select id="cfg-init" className={selectCls} value={config.initialState} onChange={(e) => setConfig({ initialState: Number(e.target.value) })}>
                 {initialStateOptions(initialStateBits(config)).map((o) => (
                   <option key={o.value} value={o.value}>

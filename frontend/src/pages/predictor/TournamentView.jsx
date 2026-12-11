@@ -4,16 +4,8 @@ import { changedIndexes } from './usePredictorView.js'
 import { cx } from '../../lib/format.js'
 import { tournamentIndexes, tournamentLocalBits, TOURNAMENT_GLOBAL_BITS } from '../../lib/predictors.js'
 
-// Selector entries choose a component, not a direction → neutral tones (not orange/blue).
 const selectorTone = (v) => (v >= 2 ? 'border-mint/50 bg-moss text-mint' : 'border-moss bg-pine text-sage')
 
-/**
- * Tournament predictor: local table, global table and selector side by side, plus the local
- * history table. Used entries follow the backend's indexing:
- *   h = (PC >> 2) mod localHistory.length   → localHistory[h]
- *   local  = localTable[localHistory[h] mod localTable.length]   (counterBits + 1 bits)
- *   g = GHR mod globalTable.length          → globalTable[g], selector[g]   (2 bits)
- */
 export default function TournamentView({ state, prevState, formulaState, pc, bits, historyBits, stepKey }) {
   if (!state?.localTable || !state?.globalTable || !state?.selector) {
     return <p className="text-sm text-fog">The tournament state is incomplete in the data.</p>

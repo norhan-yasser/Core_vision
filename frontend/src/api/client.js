@@ -1,10 +1,3 @@
-/**
- * The single API client. Every server call in the app goes through these five functions,
- * as fetch() calls to VITE_API_URL (http://localhost:3001 in dev when unset).
- *
- * Every function resolves with the response body (the `ok: true` payload) or throws an ApiError
- * carrying the contract's { code, message, details } (frontend prompt §9 "Errors").
- */
 import { ApiError } from './errors.js'
 
 export { ApiError }
