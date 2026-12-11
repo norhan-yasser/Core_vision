@@ -13,7 +13,8 @@
     "demo": "node scripts/demo.js",
     "start": "node src/server/app.js",
     "smoke": "node scripts/smoke.js",
-    "benchmark:synthetic": "npm run build:predictors && node scripts/benchmark-synthetic.mjs"
+    "benchmark:synthetic": "npm run build:predictors && node scripts/benchmark-synthetic.mjs",
+    "api-check": "node scripts/api-check.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
