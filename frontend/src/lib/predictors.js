@@ -32,7 +32,7 @@ export const PREDICTOR_COLORS = {
 
 export const STATIC_PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt']
 export const TABLE_PREDICTORS = ['oneBit', 'twoBit', 'gshare', 'tournament']
-export const COUNTER_PREDICTORS = ['oneBit', 'gshare', 'tournament'] // counterBits applies
+export const COUNTER_PREDICTORS = ['gshare', 'tournament'] // counterBits applies
 export const HISTORY_PREDICTORS = ['gshare', 'tournament'] // historyBits applies
 
 export const isStatic = (p) => STATIC_PREDICTORS.includes(p)
@@ -53,8 +53,8 @@ export const PREDICTOR_DESCRIPTIONS = {
   tournament: 'A local predictor and a global predictor compete; a selector table learns which one to trust per branch.',
 }
 
-/** Number of bits in a counter for this predictor (oneBit is always 1). */
-export const counterBitsFor = (predictor, counterBits) => (predictor === 'oneBit' ? 1 : counterBits)
+/** Number of bits in a counter for this predictor (oneBit is always 1, twoBit always 2). */
+export const counterBitsFor = (predictor, counterBits) => (predictor === 'oneBit' ? 1 : predictor === 'twoBit' ? 2 : counterBits)
 
 const LABELS = { 1: ['NT', 'T'], 2: ['SNT', 'WNT', 'WT', 'ST'] }
 
@@ -84,4 +84,24 @@ export function tableIndex(state, pc, size) {
   const base = pc >>> 2
   if (state.type === 'gshare') return ((base ^ (state.ghr ?? 0)) >>> 0) % size
   return base % size
+}
+
+export const TOURNAMENT_GLOBAL_BITS = 2
+export const tournamentLocalBits = (counterBits) => counterBits + 1
+
+export function tournamentIndexes(state, pc) {
+  if (!state?.localTable || !state?.globalTable) return { history: null, local: null, global: null }
+  const hasPc = pc !== null && pc !== undefined
+  const history = hasPc && state.localHistory?.length ? (pc >>> 2) % state.localHistory.length : null
+  const local = history !== null ? state.localHistory[history] % state.localTable.length : null
+  const global = state.ghr !== undefined && state.ghr !== null ? state.ghr % state.globalTable.length : null
+  return { history, local, global }
+}
+
+export function initialStateBits(config) {
+  const inUse = new Set([config.predictor, ...(config.predictors ?? [])])
+  const widths = []
+  if (inUse.has('twoBit')) widths.push(2)
+  if (inUse.has('gshare')) widths.push(config.counterBits)
+  return widths.length ? Math.min(...widths) : 2
 }

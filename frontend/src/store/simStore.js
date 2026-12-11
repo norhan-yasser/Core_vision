@@ -10,7 +10,7 @@ import { create } from 'zustand'
 import * as api from '../api/client.js'
 import { toast } from './toastStore.js'
 import { useHistory } from './historyStore.js'
-import { PREDICTORS } from '../lib/predictors.js'
+import { PREDICTORS, initialStateBits } from '../lib/predictors.js'
 
 export const DEFAULT_CONFIG = {
   predictor: 'twoBit',
@@ -63,8 +63,6 @@ const normalize = (src = '') =>
     .map((l) => l.replace(/#.*/, '').trim().replace(/\s+/g, ' '))
     .filter(Boolean)
     .join('\n')
-
-let lastMockNotice = null
 
 export const useSim = create((set, get) => ({
   // ── state ──
@@ -125,7 +123,6 @@ export const useSim = create((set, get) => ({
       const res = await api.compile(source)
       set({ ...EMPTY_RESULTS, compileResult: res, compiledSource: source, errors: [], lastError: null, status: 'compiled', busy: null })
       if (!quiet) toast.success(`Compiled: ${res.stats?.instructions ?? res.instructions?.length ?? 0} instructions`)
-      get()._mockNotice()
       return true
     } catch (e) {
       get()._fail(e)
@@ -142,7 +139,6 @@ export const useSim = create((set, get) => ({
       const res = await api.run({ source, predictors: config.predictors, config: apiConfig(config) })
       set({ runResult: res, mode: 'trace', currentStep: 0, currentBranch: 0, busy: null, errors: [], lastError: null, status: 'paused' })
       get()._save('trace')
-      get()._mockNotice()
       get().play()
       return true
     } catch (e) {
@@ -163,7 +159,6 @@ export const useSim = create((set, get) => ({
         toast.warning('Pipeline result does not match the reference execution (check.matchesReference = false).')
       }
       get()._save('pipeline')
-      get()._mockNotice()
       get().play()
       return true
     } catch (e) {
@@ -195,7 +190,6 @@ export const useSim = create((set, get) => ({
         status: mode === 'trace' ? 'paused' : get().status,
       })
       get()._save('compare')
-      get()._mockNotice()
       return true
     } catch (e) {
       get()._fail(e)
@@ -272,9 +266,9 @@ export const useSim = create((set, get) => ({
   setConfig: (partial) => {
     const s = get()
     const next = { ...s.config, ...partial }
-    const maxState = 2 ** next.counterBits - 1
-    if (next.initialState > maxState) next.initialState = maxState
     if (!next.predictors?.length) next.predictors = [next.predictor]
+    const maxState = 2 ** initialStateBits(next) - 1
+    if (next.initialState > maxState) next.initialState = maxState
     if (JSON.stringify(next) === JSON.stringify(s.config)) return
     stopTimer()
     const hadResults = s.runResult || s.pipelineResult || s.compareResult
@@ -302,9 +296,11 @@ export const useSim = create((set, get) => ({
   // ── history ──
   loadHistoryEntry: async (entry) => {
     stopTimer()
+    const config = { ...DEFAULT_CONFIG, ...entry.config }
+    config.initialState = Math.min(config.initialState, 2 ** initialStateBits(config) - 1)
     set({
       source: entry.source,
-      config: { ...DEFAULT_CONFIG, ...entry.config },
+      config,
       ...EMPTY_RESULTS,
       compileResult: null,
       compiledSource: null,
@@ -382,24 +378,6 @@ export const useSim = create((set, get) => ({
       }
     }
     if (metrics) useHistory.getState().add({ ...base, metrics })
-  },
-
-  /** Mock mode only: say once when the mock answers with data that does not match the request. */
-  _mockNotice: () => {
-    if (!api.USE_MOCK) return
-    const s = get()
-    const info = api.mockInfo(s.source)
-    if (!info) return
-    const notes = []
-    if (!info.matched) notes.push(`your program is not one of the samples, so the mock answers with the "${info.scenarioName}" data`)
-    const g = info.generatedWith ?? {}
-    const diff = ['tableSize', 'counterBits', 'historyBits', 'initialState', 'forwarding'].filter((k) => g[k] !== undefined && g[k] !== s.config[k])
-    if (diff.length) notes.push(`mock data uses the default config, so ${diff.join(', ')} changes are not simulated`)
-    const key = notes.join('|') + '|' + normalize(s.source).length
-    if (notes.length && key !== lastMockNotice) {
-      lastMockNotice = key
-      toast.warning(`Mock mode: ${notes.join('; ')}.`)
-    }
   },
 }))
 

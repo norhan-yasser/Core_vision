@@ -20,8 +20,6 @@ import { selectIndex, selectTotal } from '../store/selectors.js'
 import { useUI } from '../store/uiStore.js'
 import Button from '../components/Button.jsx'
 import Tooltip from '../components/Tooltip.jsx'
-import DevMenu from './DevMenu.jsx'
-import { USE_MOCK } from '../api/client.js'
 import { cx } from '../lib/format.js'
 
 const RUN_OPTIONS = {
@@ -227,7 +225,6 @@ export default function Toolbar() {
       <SpeedControl />
 
       <div className="ml-auto flex items-center gap-1.5">
-        {USE_MOCK && <DevMenu />}
         <Button icon={Settings} onClick={() => setConfigOpen(true)} tooltip="Predictor & pipeline configuration" tooltipAlign="end">
           <span className="hidden lg:inline">Config</span>
         </Button>

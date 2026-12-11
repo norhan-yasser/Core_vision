@@ -18,6 +18,9 @@ import {
   counterBitsFor,
   counterLongLabel,
   isStatic,
+  tournamentIndexes,
+  tournamentLocalBits,
+  TOURNAMENT_GLOBAL_BITS,
 } from '../lib/predictors.js'
 import { hex, cx } from '../lib/format.js'
 import AnimStyles from './predictor/AnimStyles.jsx'
@@ -216,19 +219,20 @@ export default function Predictor() {
   let fsmPrevTable = prevState?.table ?? null
   let fsmIndex = v?.usedIndex ?? null
   let fsmCaption = fsmIndex !== null ? `Entry ${fsmIndex}` : null
+  let fsmBits = bits
   if (predictor === 'tournament' && state?.localTable && v?.branch?.pc != null) {
-    const fs = v.formulaState ?? state
-    const size = state.localTable.length
-    const i = (v.branch.pc >>> 2) % size
+    const idx = tournamentIndexes(v.formulaState?.localTable ? v.formulaState : state, v.branch.pc)
     const comp = state.chosen === 'global' ? 'global' : state.chosen === 'local' ? 'local' : null
-    if (comp === 'global' && fs.ghr !== undefined) {
+    if (comp === 'global') {
       fsmTable = state.globalTable
       fsmPrevTable = prevState?.globalTable
-      fsmIndex = fs.ghr % size
-    } else if (comp === 'local' && fs.localHistory) {
+      fsmIndex = idx.global
+      fsmBits = TOURNAMENT_GLOBAL_BITS
+    } else if (comp === 'local') {
       fsmTable = state.localTable
       fsmPrevTable = prevState?.localTable
-      fsmIndex = fs.localHistory[i] % size
+      fsmIndex = idx.local
+      fsmBits = tournamentLocalBits(bits)
     } else fsmIndex = null
     fsmCaption = comp && fsmIndex !== null ? `${comp} table entry ${fsmIndex}` : null
   }
@@ -318,19 +322,19 @@ export default function Predictor() {
           <CurrentBranchCard v={v} view={view} />
 
           <Panel
-            title={staticPred ? 'Rule' : bits === 2 ? '2-bit state machine' : `${bits}-bit counter state machine`}
-            subtitle={staticPred ? predictorLabel(predictor) : fsmCaption ? `${fsmCaption}${fsmCurrent !== null ? ` · ${counterLongLabel(fsmCurrent, bits)}` : ''}` : PREDICTOR_DESCRIPTIONS[predictor]}
+            title={staticPred ? 'Rule' : fsmBits === 2 ? '2-bit state machine' : `${fsmBits}-bit counter state machine`}
+            subtitle={staticPred ? predictorLabel(predictor) : fsmCaption ? `${fsmCaption}${fsmCurrent !== null ? ` · ${counterLongLabel(fsmCurrent, fsmBits)}` : ''}` : PREDICTOR_DESCRIPTIONS[predictor]}
           >
             {staticPred ? (
               <StaticRule predictor={predictor} branch={v.branch} predicted={v.predicted} />
             ) : fsmCurrent === null ? (
               <>
-                <FsmDiagram bits={bits} stepKey={v.stepKey} />
+                <FsmDiagram bits={fsmBits} stepKey={v.stepKey} />
                 <p className="mt-2 text-xs text-fog">No entry is in use at this step.</p>
               </>
             ) : (
               <FsmDiagram
-                bits={bits}
+                bits={fsmBits}
                 current={fsmCurrent}
                 previous={resolvedNow ? fsmPrevious : null}
                 outcome={resolvedNow ? v.actual : null}
@@ -350,7 +354,7 @@ export default function Predictor() {
           )}
 
           {predictor === 'tournament' && !staticPred && (
-            <Panel className="xl:col-span-2" title="Tournament tables" subtitle="A selector per branch decides whether to trust the local or the global predictor.">
+            <Panel className="xl:col-span-2" title="Tournament tables" subtitle="A selector entry, picked by the global history, decides whether to trust the local or the global predictor.">
               <TournamentView
                 state={state}
                 prevState={prevState}

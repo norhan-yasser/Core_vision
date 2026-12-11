@@ -13,14 +13,13 @@ npm run build      # production build in dist/
 npm run lint       # oxlint
 ```
 
-## Mock vs real backend
+## Backend
 
-| Variable | Default (`.env.development`) | Meaning |
+The frontend only talks to the API. Start the backend first (`npm start` in the project root, port 3001), then `npm run dev` here.
+
+| Variable | Default | Meaning |
 |---|---|---|
-| `VITE_USE_MOCK` | `true` | `true` → answers come from `src/mocks/*.json` after 300 ms; `false` → real `fetch` |
-| `VITE_API_URL` | `http://localhost:3001` | Base URL of the Express backend |
-
-To use the real backend, create `frontend/.env.local` with `VITE_USE_MOCK=false` (see `.env.example`) and restart `npm run dev`. That is the only change needed. In mock mode a **MOCK** button in the toolbar opens a dev menu (force the compile-error mock, see which scenario answers). See [`src/mocks/README.md`](src/mocks/README.md) for what the mock files contain and where they come from.
+| `VITE_API_URL` | `http://localhost:3001` in dev | Base URL of the Express backend. To change it, put it in `frontend/.env.local` (see `.env.example`). |
 
 ## How it works
 
@@ -30,7 +29,7 @@ The full frontend ↔ API flow, with every request and response model, is in [`d
 - **One store:** `src/store/simStore.js` (Zustand). The server returns every snapshot and step at once. **Play, Pause, Back, Step cycle, Step instruction, Reset and Speed are client-side**: they only move `currentCycle` (pipeline mode) or `currentStep` (trace mode). Derived values such as the current snapshot live in `src/store/selectors.js`.
 - **Changing any config value clears the results.**
 - **History** is kept in `localStorage` as source, config and metrics, never snapshots. You can export it to JSON and import it back.
-- **Golden rule:** every number, color and highlight comes from API or mock data. When a value is missing the UI shows "—" or an empty state.
+- **Golden rule:** every number, color and highlight comes from API data. When a value is missing the UI shows "—" or an empty state.
 
 Keyboard shortcuts: `Space` play/pause · `←` back · `→` step · `Shift+→` step instruction · `Ctrl/⌘+Enter` run.
 
@@ -38,15 +37,12 @@ Keyboard shortcuts: `Space` play/pause · `←` back · `→` step · `Shift+→
 
 ```
 src/
-├── api/        client.js (real/mock switch), mock.js, errors.js
-├── mocks/      JSON responses + scenarios/ (see README there)
+├── api/        client.js, errors.js
 ├── store/      simStore.js, selectors.js, historyStore.js, toastStore.js, uiStore.js
 ├── lib/        format.js, mips.js, predictors.js, chartTheme.js
 ├── components/ Panel, StatCard, Badge, StageCell, Legend, EmptyState, Toast, HexValue, Button, Tooltip, Segmented, PageHeader, ProgramListing
-├── layout/     AppShell, Toolbar, Sidebar, StatusBar, ConfigDrawer, RightPanel (Registers, Memory), DevMenu
+├── layout/     AppShell, Toolbar, Sidebar, StatusBar, ConfigDrawer, RightPanel (Registers, Memory)
 └── pages/      Dashboard, Editor, Execution, Predictor, Pipeline, Datapath, Signals, Compare, History (+ page sub-folders)
-scripts/
-└── generate-mocks.mjs   dev-only generator for src/mocks (never imported by the app)
 ```
 
 ## Design tokens
