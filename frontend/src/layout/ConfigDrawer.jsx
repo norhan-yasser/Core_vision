@@ -127,7 +127,7 @@ export default function ConfigDrawer() {
           )}
 
           {usesCounters && (
-            <Field label="Counter bits" htmlFor="cfg-bits" help="Bits per saturating counter (2-bit, GShare). More bits → slower to change its mind.">
+            <Field label="Counter bits" htmlFor="cfg-bits" help="Bits per saturating counter (1-bit, GShare, Tournament). More bits → slower to change its mind.">
               <select id="cfg-bits" className={selectCls} value={config.counterBits} onChange={(e) => setConfig({ counterBits: Number(e.target.value) })}>
                 {[1, 2, 3].map((n) => (
                   <option key={n} value={n}>
@@ -139,7 +139,7 @@ export default function ConfigDrawer() {
           )}
 
           {usesHistory && (
-            <Field label="History bits" htmlFor="cfg-hist" help="Length of the global history register (GShare): how many past outcomes are remembered.">
+            <Field label="History bits" htmlFor="cfg-hist" help="Length of the global history register (GShare, Tournament): how many past outcomes are remembered.">
               <select id="cfg-hist" className={selectCls} value={config.historyBits} onChange={(e) => setConfig({ historyBits: Number(e.target.value) })}>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <option key={n} value={n}>

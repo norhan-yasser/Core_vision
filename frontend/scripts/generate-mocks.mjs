@@ -43,7 +43,7 @@ export const DEFAULT_CONFIG = {
   forwarding: true,
   branchResolution: 'EX',
 }
-export const PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt', 'oneBit', 'twoBit', 'gshare']
+export const PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt', 'oneBit', 'twoBit', 'gshare', 'tournament']
 
 // ───────────────────────────── samples ─────────────────────────────
 export const SAMPLES = [
@@ -403,7 +403,7 @@ const COUNTER_LABELS = { 1: ['NT', 'T'], 2: ['SNT', 'WNT', 'WT', 'ST'] }
 const counterLabel = (v, bits) => COUNTER_LABELS[bits]?.[v] ?? String(v)
 const PRED_NAMES = {
   alwaysTaken: 'Always taken', alwaysNotTaken: 'Always not taken', btfnt: 'BTFNT',
-  oneBit: '1-bit', twoBit: '2-bit', gshare: 'GShare',
+  oneBit: '1-bit', twoBit: '2-bit', gshare: 'GShare', tournament: 'Tournament',
 }
 
 export function makePredictor(type, cfg) {
@@ -468,6 +468,50 @@ export function makePredictor(type, cfg) {
     }
   }
 
+  if (type === 'tournament') {
+    const localHistory = new Array(size).fill(0)
+    const localTable = new Array(size).fill(init)
+    const globalTable = new Array(size).fill(init)
+    const selector = new Array(size).fill(1) // 0–1 prefer local, 2–3 prefer global
+    let ghr = 0
+    let chosen = null
+    const parts = (pc) => {
+      const i = pcIdx(pc)
+      const li = localHistory[i] % size
+      const gi = ghr % size
+      const lp = tk(localTable[li])
+      const gp = tk(globalTable[gi])
+      const ch = selector[i] >= 2 ? 'global' : 'local'
+      return { i, li, gi, lp, gp, ch, taken: ch === 'global' ? gp : lp }
+    }
+    return {
+      predict: (pc) => {
+        const p = parts(pc)
+        return { taken: p.taken, index: p.i }
+      },
+      update: (pc, _t, taken) => {
+        const p = parts(pc)
+        const selBefore = selector[p.i]
+        if (p.lp !== p.gp) selector[p.i] = Math.max(0, Math.min(3, selector[p.i] + (p.gp === taken ? 1 : -1)))
+        localTable[p.li] = bump(localTable[p.li], taken)
+        globalTable[p.gi] = bump(globalTable[p.gi], taken)
+        localHistory[p.i] = ((localHistory[p.i] << 1) | (taken ? 1 : 0)) & hmask
+        ghr = ((ghr << 1) | (taken ? 1 : 0)) & hmask
+        chosen = p.ch
+        const sel = selBefore !== selector[p.i] ? `, selector ${p.i}: ${selBefore} → ${selector[p.i]}` : ''
+        return `Tournament used ${p.ch} (local ${p.lp ? 'T' : 'NT'}, global ${p.gp ? 'T' : 'NT'})${sel}`
+      },
+      state: () => ({
+        type, ghr, historyBits: hb,
+        localHistory: [...localHistory], localTable: [...localTable], globalTable: [...globalTable],
+        selector: [...selector], chosen,
+      }),
+      describe: (pc) => {
+        const p = parts(pc)
+        return `selector ${p.i} picks ${p.ch} → predict ${p.taken ? 'Taken' : 'Not taken'}`
+      },
+    }
+  }
   throw new Error(`UNKNOWN_PREDICTOR ${type}`)
 }
 

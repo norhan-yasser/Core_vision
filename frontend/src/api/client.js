@@ -1,7 +1,7 @@
 /**
  * The single API client. Every server call in the app goes through these five functions.
  *
- *   VITE_USE_MOCK=true  → answers come from src/mocks/*.json after a 300 ms delay (see ./mock.js)
+ *   VITE_USE_MOCK=true (dev default when unset) → answers come from src/mocks/*.json after a 300 ms delay (see ./mock.js)
  *   VITE_USE_MOCK=false → real fetch() calls to VITE_API_URL
  *
  * Switching between them needs no other code change.
@@ -14,7 +14,7 @@ import { ApiError } from './errors.js'
 
 export { ApiError }
 
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+export const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? (import.meta.env.DEV ? 'true' : 'false')) === 'true'
 export const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 
 async function request(method, path, body) {

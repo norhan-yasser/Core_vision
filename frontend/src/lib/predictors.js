@@ -1,7 +1,7 @@
 // Predictor metadata: names, colors, which config fields apply, and how to label counter states.
 // These describe the algorithms; actual predictor STATE always comes from the API data.
 
-export const PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt', 'oneBit', 'twoBit', 'gshare']
+export const PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt', 'oneBit', 'twoBit', 'gshare', 'tournament']
 
 export const PREDICTOR_LABELS = {
   alwaysTaken: 'Always taken',
@@ -10,6 +10,7 @@ export const PREDICTOR_LABELS = {
   oneBit: '1-bit',
   twoBit: '2-bit',
   gshare: 'GShare',
+  tournament: 'Tournament',
 }
 
 export const predictorLabel = (p) => PREDICTOR_LABELS[p] ?? p ?? '—'
@@ -26,12 +27,13 @@ export const PREDICTOR_COLORS = {
   oneBit: '#d28e05',
   twoBit: '#e24d8b',
   gshare: '#0aac23',
+  tournament: '#9887ef',
 }
 
 export const STATIC_PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt']
-export const TABLE_PREDICTORS = ['oneBit', 'twoBit', 'gshare']
-export const COUNTER_PREDICTORS = ['twoBit', 'gshare'] // counterBits applies
-export const HISTORY_PREDICTORS = ['gshare'] // historyBits applies
+export const TABLE_PREDICTORS = ['oneBit', 'twoBit', 'gshare', 'tournament']
+export const COUNTER_PREDICTORS = ['oneBit', 'gshare', 'tournament'] // counterBits applies
+export const HISTORY_PREDICTORS = ['gshare', 'tournament'] // historyBits applies
 
 export const isStatic = (p) => STATIC_PREDICTORS.includes(p)
 
@@ -48,6 +50,7 @@ export const PREDICTOR_DESCRIPTIONS = {
   oneBit: 'One bit per table entry remembers the last outcome of the branch mapped there.',
   twoBit: 'A saturating counter per entry: it takes two wrong guesses in a row to flip the prediction.',
   gshare: 'Counters indexed by (PC >> 2) XOR global history, so the same branch can learn different patterns.',
+  tournament: 'A local predictor and a global predictor compete; a selector table learns which one to trust per branch.',
 }
 
 /** Number of bits in a counter for this predictor (oneBit is always 1). */

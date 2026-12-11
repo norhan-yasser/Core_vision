@@ -302,14 +302,9 @@ export const useSim = create((set, get) => ({
   // ── history ──
   loadHistoryEntry: async (entry) => {
     stopTimer()
-    // Older entries can name predictors that no longer exist (e.g. tournament): drop them.
-    const config = { ...DEFAULT_CONFIG, ...entry.config }
-    if (!PREDICTORS.includes(config.predictor)) config.predictor = DEFAULT_CONFIG.predictor
-    config.predictors = (config.predictors ?? []).filter((p) => PREDICTORS.includes(p))
-    if (!config.predictors.length) config.predictors = [config.predictor]
     set({
       source: entry.source,
-      config,
+      config: { ...DEFAULT_CONFIG, ...entry.config },
       ...EMPTY_RESULTS,
       compileResult: null,
       compiledSource: null,
