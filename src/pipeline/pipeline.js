@@ -2,6 +2,7 @@ import { RegisterFile, Memory, REG_NAMES, executeInstruction } from "../exec/ind
 import { TIMING_RULES } from "./contracts.js";
 import { forwardingUnit } from "./forwarding.js";
 import { detectHazard } from "./hazards.js";
+import { getControlSignals } from "../control/controlUnit.js";
 
 const TEXT_BASE = TIMING_RULES.textBase;
 
@@ -190,10 +191,13 @@ export function createPipeline({ program, predictor = null, config = {} }) {
     if (pendingUpdate && predictor) predictor.update(pendingUpdate.pc, pendingUpdate.actual);
     if (flush && predictor) predictor.squash?.();
 
+    const stages = { IF: IFslot, ID: IDslot, EX: slot(ID_EX), MEM: slot(EX_MEM), WB: slot(MEM_WB) };
+    const signalsOf = (latch, s) => (latch && s && s.valid !== false ? getControlSignals(latch.instr) : null);
+
     snapshots.push({
       cycle,
       pc,
-      stages: { IF: IFslot, ID: IDslot, EX: slot(ID_EX), MEM: slot(EX_MEM), WB: slot(MEM_WB) },
+      stages,
       stall,
       flush,
       forwarding,
@@ -204,6 +208,12 @@ export function createPipeline({ program, predictor = null, config = {} }) {
       predictorState: predictor?.getState?.() ?? {},
       retired,
       events,
+      controlSignals: {
+        ID: signalsOf(IF_ID, stages.ID),
+        EX: signalsOf(ID_EX, stages.EX),
+        MEM: signalsOf(EX_MEM, stages.MEM),
+        WB: signalsOf(MEM_WB, stages.WB),
+      },
     });
 
     IF_ID = newIF_ID;
