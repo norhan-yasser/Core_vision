@@ -62,6 +62,7 @@ config = { forwarding: true, branchResolution: "EX" }
 | `predictorState` | from `predictor.getState()` |
 | `retired` | 0 or 1 |
 | `events` | sentences for the "Why?" panel |
+| `controlSignals` | `{ ID, EX, MEM, WB }`, each `getControlSignals(instr)` from `src/control/controlUnit.js` for the instruction in that stage (`RegDst RegWrite ALUSrc ALUOp MemRead MemWrite MemToReg Branch Jump`), or `null` when the stage is a bubble or flushed |
 
 ### Final
 

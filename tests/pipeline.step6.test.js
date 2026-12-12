@@ -52,7 +52,7 @@ for (const expected of mock.snapshots) {
 
 const SNAPSHOT_KEYS = [
   "cycle", "pc", "stages", "stall", "flush", "forwarding", "branchResolved",
-  "registers", "changedRegisters", "memoryAccess", "predictorState", "retired", "events",
+  "registers", "changedRegisters", "memoryAccess", "predictorState", "retired", "events", "controlSignals",
 ];
 
 test("every snapshot has exactly the agreed fields", () => {

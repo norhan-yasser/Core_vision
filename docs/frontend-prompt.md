@@ -2,7 +2,7 @@
 
 You are building the complete frontend of an educational web app that simulates a MIPS processor with a 5-stage pipeline and compares branch prediction algorithms.
 
-The backend and the simulation engine are being built **in parallel** by other team members. You must **not wait for them**. Build every screen now against **mock data** that follows the exact contracts in this document. When the backend is ready, switching from mock to real must be a one-line change.
+The backend and the simulation engine are ready. Every screen talks to the **real API** at `http://localhost:3001` (start it with `npm start` in the project root), following the exact contracts in this document.
 
 ---
 
@@ -20,7 +20,7 @@ The backend and the simulation engine are being built **in parallel** by other t
 
 ## 2. The golden rule
 
-**Every number, color, highlight and animation on screen must come from the data** (API responses or mock files). No hardcoded results, no fake animations. If a value is missing in the data, show an empty state, not a made-up number.
+**Every number, color, highlight and animation on screen must come from the data** (API responses). No hardcoded results, no fake animations. If a value is missing in the data, show an empty state, not a made-up number.
 
 ---
 
@@ -197,7 +197,7 @@ Content:
 - Table: rows = signals (`RegDst, RegWrite, ALUSrc, ALUOp, MemRead, MemWrite, MemToReg, Branch, Jump, ForwardA, ForwardB, Stall, Flush`), columns = stages ID, EX, MEM, WB with the instruction in each stage as the column header.
 - Value 1 or a non-default value → accent background; 0 → muted; `X` (don't care) → grey.
 - Click a signal name → side panel with its meaning and when it is 1.
-- Data: `currentSnapshot.controlSignals` if present; ForwardA/B from `forwarding`, Stall from `stall`, Flush from `flush`. If `controlSignals` is missing (engine not ready), show the table with "—" and a note "Control signals not available yet" (do not invent values).
+- Data: `currentSnapshot.controlSignals` (always sent; a stage is `null` for a bubble or flushed instruction); ForwardA/B from `forwarding`, Stall from `stall`, Flush from `flush`. Do not invent values.
 
 ### 7.8 Compare
 - Controls: sample / current program, predictor checkboxes, button **Compare**.
@@ -360,7 +360,7 @@ Field rules:
 - `forwarding.A` / `.B`: `"NONE" | "EX_MEM" | "MEM_WB"`.
 - `memoryAccess`: `null` or `{ "type": "read" | "write", "address": number, "value": number }`.
 - `retired`: 0 or 1.
-- `controlSignals` (optional, may be added later): `{ "ID": {…}, "EX": {…}, "MEM": {…}, "WB": {…} }` → handle its absence.
+- `controlSignals` (always sent): `{ "ID": {…}, "EX": {…}, "MEM": {…}, "WB": {…} }`, each `{ RegDst, RegWrite, ALUSrc, ALUOp, MemRead, MemWrite, MemToReg, Branch, Jump }` or `null` for a bubble or flushed stage.
 
 `predictorState` shapes:
 ```json
@@ -381,12 +381,11 @@ Field rules:
 
 ---
 
-## 10. Mock mode (start today)
+## 10. API client
 
 - One API client `src/api/client.js` with `compile`, `run`, `pipeline`, `comparePipeline`, `samples`.
-- `VITE_USE_MOCK=true` → each function returns data from `src/mocks/*.json` after a 300 ms delay; `false` → real `fetch` to `VITE_API_URL`.
-- Use the repository file **`mock/snapshots.json`** (real pipeline output format, 9 cycles of the nested-loop program with a 2-bit predictor, including a forwarding cycle and a misprediction + flush in cycle 8). Build `src/mocks/pipeline.json` from it (add `metrics`, `final`, `check`).
-- Create the other mocks by hand following section 9, using the same nested-loop program:
+- Every function is a real `fetch` to `VITE_API_URL`, which is `http://localhost:3001` in dev. To use another backend, put `VITE_API_URL` in `frontend/.env.local`.
+- Check the screens with the nested-loop sample:
   ```
           li   $t2, 0
           li   $t3, 2
@@ -398,7 +397,7 @@ Field rules:
           bne  $t2, $t3, OUTER
   ```
   Its branch trace is: T T T NT T T T T NT NT (10 branches; branch 5 and 10 are the outer branch at PC 0x0040001C, the others the inner branch at 0x00400014). Final registers: `$t0=4, $t1=4, $t2=2, $t3=2`; 26 instructions executed.
-- Add one **error mock** (`COMPILE_ERROR` on line 3) and a switch in the dev menu to trigger it, so error states are built too.
+- Check error states with a program that does not compile: the server answers `COMPILE_ERROR` with `details[].line`.
 
 ---
 
@@ -407,7 +406,6 @@ Field rules:
 ```
 client/src/
 ├── api/client.js
-├── mocks/ compile.json run.json pipeline.json pipelineCompare.json samples.json error.json
 ├── store/simStore.js
 ├── components/ Panel, StatCard, Badge, StageCell, Legend, EmptyState, Toast, HexValue
 ├── layout/ AppShell, Sidebar, Toolbar, StatusBar, ConfigDrawer, RightPanel (Registers, Memory)
@@ -418,16 +416,16 @@ client/src/
 
 ## 12. Acceptance checklist
 
-- [ ] All 9 pages render with mock data and have empty states and error states.
+- [ ] All 9 pages render with API data and have empty states and error states.
 - [ ] Compile marks error lines; Assembled tab shows instructions and symbols.
 - [ ] Play / Pause / Back / Step cycle / Step instruction / Reset / Speed work on the snapshots with no server calls.
 - [ ] Step instruction stops exactly on the next snapshot with `retired === 1`.
 - [ ] Pipeline diagram shows stall (amber), flush (red, struck), forwarding (violet), branch ✓ / ✗, current cycle column.
-- [ ] Cycle 8 of the mock shows the misprediction and the 2 flushed instructions correctly on Pipeline, Datapath and Predictor pages.
+- [ ] Cycle 8 of the nested-loop sample shows the misprediction and the 2 flushed instructions correctly on Pipeline, Datapath and Predictor pages.
 - [ ] Predictor page shows table, FSM, GHR (gshare) and replay over `perBranch`.
 - [ ] Compare shows accuracy, CPI, cycles, stall/flush charts, miss heatmap and a winner.
 - [ ] Changing any config resets results.
 - [ ] History saves, loads, deletes, exports and imports.
 - [ ] Hovering an instruction highlights it on Editor and Pipeline (linked views).
 - [ ] No hardcoded metrics anywhere in components.
-- [ ] Switching `VITE_USE_MOCK` to `false` needs no other code change.
+- [ ] Every request goes to the real API at `VITE_API_URL` (`http://localhost:3001` in dev).
