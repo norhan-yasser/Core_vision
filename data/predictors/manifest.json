@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "format": "JSON Lines (one ResolvedBranchInput per line)",
+  "deterministic": true,
+  "seed": "0x5eed2026",
+  "branchesPerWorkload": 8192,
+  "totalBranches": 147456,
+  "opcodeSubset": [
+    "BEQ",
+    "BNE",
+    "BGTZ",
+    "BLEZ",
+    "BLTZ",
+    "BGEZ"
+  ],
+  "predictorCount": 41,
+  "predictorIds": [
+    "always-taken",
+    "always-not-taken",
+    "btfnt",
+    "opcode-heuristic",
+    "static-loop",
+    "cfg-probability",
+    "compiler-hint",
+    "profile-guided",
+    "one-bit-bht",
+    "bimodal-2bit",
+    "n-bit-counter",
+    "gag",
+    "gap",
+    "pag",
+    "pap",
+    "gshare",
+    "gselect",
+    "tournament",
+    "agree",
+    "bi-mode",
+    "yags",
+    "skewed",
+    "path-based",
+    "loop",
+    "perceptron",
+    "mpp",
+    "local-perceptron",
+    "hashed-perceptron",
+    "piecewise-linear",
+    "gehl",
+    "o-gehl",
+    "tage",
+    "l-tage",
+    "tage-sc",
+    "tage-sc-l",
+    "morsl",
+    "runlts",
+    "mpp-tage",
+    "rabt",
+    "offset-free-tage-sc",
+    "ahead-pipelined-tage"
+  ],
+  "workloads": [
+    {
+      "name": "always-taken",
+      "file": "synthetic-traces/always-taken.jsonl",
+      "branches": 8192,
+      "description": "One static branch that is always taken."
+    },
+    {
+      "name": "always-not-taken",
+      "file": "synthetic-traces/always-not-taken.jsonl",
+      "branches": 8192,
+      "description": "One static branch that is always not taken."
+    },
+    {
+      "name": "alternating",
+      "file": "synthetic-traces/alternating.jsonl",
+      "branches": 8192,
+      "description": "A single branch that alternates direction every occurrence."
+    },
+    {
+      "name": "loop-exit-32",
+      "file": "synthetic-traces/loop-exit-32.jsonl",
+      "branches": 8192,
+      "description": "A loop branch taken 31 times, then not taken to exit."
+    },
+    {
+      "name": "nested-loops",
+      "file": "synthetic-traces/nested-loops.jsonl",
+      "branches": 8192,
+      "description": "Three interleaved branches with nested loop trip counts."
+    },
+    {
+      "name": "bimodal-mix",
+      "file": "synthetic-traces/bimodal-mix.jsonl",
+      "branches": 8192,
+      "description": "64 static branches with stable but different taken biases."
+    },
+    {
+      "name": "local-history",
+      "file": "synthetic-traces/local-history.jsonl",
+      "branches": 8192,
+      "description": "Sixteen branches whose outcomes depend on their own local histories."
+    },
+    {
+      "name": "global-history",
+      "file": "synthetic-traces/global-history.jsonl",
+      "branches": 8192,
+      "description": "Four branches correlated with a shared 32-bit direction history."
+    },
+    {
+      "name": "long-history",
+      "file": "synthetic-traces/long-history.jsonl",
+      "branches": 8192,
+      "description": "A single branch correlated with distant bits in a 32-bit history."
+    },
+    {
+      "name": "path-correlated",
+      "file": "synthetic-traces/path-correlated.jsonl",
+      "branches": 8192,
+      "description": "Branch decisions depend on recent path addresses and global history."
+    },
+    {
+      "name": "phase-changing",
+      "file": "synthetic-traces/phase-changing.jsonl",
+      "branches": 8192,
+      "description": "Branch bias changes every 1024 events to stress adaptation."
+    },
+    {
+      "name": "aliasing-stress",
+      "file": "synthetic-traces/aliasing-stress.jsonl",
+      "branches": 8192,
+      "description": "Different static branches intentionally collide in small predictor indexes."
+    },
+    {
+      "name": "noisy-correlated",
+      "file": "synthetic-traces/noisy-correlated.jsonl",
+      "branches": 8192,
+      "description": "Global-history correlation with deterministic 12% outcome noise."
+    },
+    {
+      "name": "call-return-context",
+      "file": "synthetic-traces/call-return-context.jsonl",
+      "branches": 8192,
+      "description": "Call, return and indirect-jump context events accompany branches."
+    },
+    {
+      "name": "fetch-blocks",
+      "file": "synthetic-traces/fetch-blocks.jsonl",
+      "branches": 8192,
+      "description": "Up-to-seven-branch fetch blocks include rank and previous-block metadata, matching RABT limits."
+    },
+    {
+      "name": "register-dependent",
+      "file": "synthetic-traces/register-dependent.jsonl",
+      "branches": 8192,
+      "description": "Branch outcomes are derived from deterministic source operand values."
+    },
+    {
+      "name": "memory-stride",
+      "file": "synthetic-traces/memory-stride.jsonl",
+      "branches": 8192,
+      "description": "Load/store events follow a constant memory stride alongside branches."
+    },
+    {
+      "name": "mixed-random",
+      "file": "synthetic-traces/mixed-random.jsonl",
+      "branches": 8192,
+      "description": "A seeded mixed workload with varied branch PCs and per-PC outcome biases."
+    }
+  ],
+  "limitations": [
+    "All traces are synthetic and deterministic; they are not captured from real programs or the CBP benchmark suites.",
+    "Static metadata and optional simulator events are intentionally included in selected workloads to exercise the richer input paths.",
+    "Accuracy on these traces is useful for smoke-testing and relative behavior only, not evidence of real-world predictor quality."
+  ]
+}

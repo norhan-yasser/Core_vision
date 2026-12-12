@@ -2,7 +2,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useSim } from '../store/simStore.js'
 import { selectSnapshot, selectTotal, selectIndex } from '../store/selectors.js'
 import { predictorLabel } from '../lib/predictors.js'
-import { USE_MOCK, API_URL } from '../api/client.js'
+import { API_URL } from '../api/client.js'
 import { cx } from '../lib/format.js'
 
 const STATUS = {
@@ -70,7 +70,7 @@ export default function StatusBar() {
           <kbd className="font-mono text-sage">Space</kbd> play · <kbd className="font-mono text-sage">← →</kbd> step · <kbd className="font-mono text-sage">⇧→</kbd> instr
         </span>
         <Sep />
-        {USE_MOCK ? <span className="font-mono font-semibold text-stall">MOCK DATA</span> : <span className="font-mono">{API_URL || 'same origin'}</span>}
+        <span className="font-mono">{API_URL || 'same origin'}</span>
       </span>
     </footer>
   )

@@ -1,11 +1,11 @@
 // Shared Recharts styling so every chart reads as one system (recessive grid/axes, text in text inks).
 export const chart = {
-  grid: '#163832',
-  axis: '#6E9884',
-  text: '#8EB69B',
-  textStrong: '#DAF1DE',
-  surface: '#0B2B26',
-  cursor: 'rgb(142 182 155 / 0.08)',
+  grid: '#2B3B56',
+  axis: '#8496B0',
+  text: '#5BC0DE',
+  textStrong: '#F4D6B0',
+  surface: '#1C2541',
+  cursor: 'rgb(91 192 222 / 0.08)',
 }
 
 export const axisProps = {
@@ -18,10 +18,10 @@ export const axisProps = {
 export const gridProps = { stroke: chart.grid, strokeDasharray: '3 3', vertical: false }
 
 export const tooltipProps = {
-  cursor: { fill: chart.cursor, stroke: '#235347' },
+  cursor: { fill: chart.cursor, stroke: '#3A506B' },
   contentStyle: {
-    background: '#051F20',
-    border: '1px solid #235347',
+    background: '#0B132B',
+    border: '1px solid #3A506B',
     borderRadius: 8,
     color: chart.textStrong,
     fontSize: 12,
