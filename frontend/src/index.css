@@ -20,7 +20,7 @@
     border-color: var(--color-moss);
   }
   ::selection {
-    background: rgb(142 182 155 / 0.35);
+    background: rgb(91 192 222 / 0.35);
   }
   /* Thin themed scrollbars */
   * {
@@ -41,7 +41,7 @@
   .bg-stripes {
     background-image: repeating-linear-gradient(
       135deg,
-      rgb(35 83 71 / 0.55) 0 4px,
+      rgb(58 80 107 / 0.55) 0 4px,
       transparent 4px 8px
     );
   }

@@ -2,7 +2,7 @@
  * Design tokens — defined ONCE here and used everywhere (loaded by src/index.css via @config).
  *
  * Surfaces come from the project palette (dark → light):
- *   #051F20  #0B2B26  #163832  #235347  #8EB69B  #DAF1DE
+ *   #0B132B  #1C2541  #2B3B56  #3A506B  #5BC0DE  #F4D6B0
  *
  * Semantic colors have a fixed meaning across every page — never reuse them for anything else.
  */
@@ -13,22 +13,22 @@ export default {
     extend: {
       colors: {
         // ── palette surfaces & text ──
-        night: '#051F20', // app background
-        deep: '#0B2B26', // panels / cards
-        pine: '#163832', // raised surfaces, inputs, hover
-        moss: '#235347', // borders, dividers, strong fills
-        sage: '#8EB69B', // accent, secondary text
-        mint: '#DAF1DE', // primary text
-        fog: '#6E9884', // muted text (4.5:1 on deep)
+        night: '#0B132B', // app background
+        deep: '#1C2541', // panels / cards
+        pine: '#2B3B56', // raised surfaces, inputs, hover
+        moss: '#3A506B', // borders, dividers, strong fills
+        sage: '#5BC0DE', // accent, secondary text
+        mint: '#F4D6B0', // primary text
+        fog: '#8496B0', // muted text (4.5:1 on deep)
 
         // ── semantic (fixed meaning) ──
-        accent: '#8EB69B', // buttons, active nav, filled selections
-        highlight: '#DAF1DE', // current cycle / selection outline
+        accent: '#5BC0DE', // buttons, active nav, filled selections
+        highlight: '#F4D6B0', // current cycle / selection outline
         correct: '#4ADE80', // correct prediction
         wrong: '#F87171', // mispredict / flush / error
         stall: '#FBBF24', // stall / bubble inserted by a hazard
         fwd: '#A78BFA', // forwarding (dashed lines in SVG)
-        taken: '#FB923C', // branch Taken
+        taken: '#D97706', // branch Taken
         nottaken: '#60A5FA', // branch Not taken
         changed: '#22D3EE', // value changed this cycle (short glow)
       },
