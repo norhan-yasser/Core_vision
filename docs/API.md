@@ -168,7 +168,7 @@ curl -X POST http://localhost:3001/api/pipeline/compare -H 'Content-Type: applic
 
 Success responses are never `{ ok:false, … }`. `GET /api/samples` returns a bare array (no `ok`); `GET /api/health` returns `{ ok:true }`.
 
-## Currently fake vs real (see `docs/backend-guide.md`)
+## Currently fake vs real
 
 - **Real:** `src/pipeline/*` (`createPipeline`, `computeMetrics`, forwarding, hazards); `src/server/*`; every test.
 - **Fake (temporary, swappable at one import line in `handlers.js`):** `src/fakes/fakeParser.js`, `fakeExecEngine.js`, `fakePredictors.js`, `samples.js`, `_stubs.js`.
@@ -182,10 +182,9 @@ Success responses are never `{ ok:false, … }`. `GET /api/samples` returns a ba
 npm install            # express + cors (no other dependencies; Node 18+)
 npm test               # node --test  → all 72 tests must pass
 npm start              # node src/server/app.js  → http://localhost:3001  (PORT env overrides; fallback 3001)
-npm run smoke          # smoke test: server must ALREADY be running; API_URL env overrides base URL
+npm run api-check      # checks a running server; pass another base URL as an argument after --
 ```
 
-`npm run smoke` (`scripts/smoke.js`) checks `GET /api/samples`, `POST /api/compile`, `POST /api/run`, `POST /api/pipeline`,
-`POST /api/pipeline/compare` plus this contract: Nested loops → 8 instructions / 26 executed / 10 branches /
-accuracy 70·50·30; pipeline `twoBit` forwarding on → 38 snapshots, CPI 1.46, `matchesReference`; Load-use → 10 vs 17 cycles;
-prints `✓`/`✗` per assertion; **exits 1 if anything failed**. No new dependencies. (`npm run demo` runs the pipeline CLI.)
+`npm run api-check` (`scripts/api-check.js`) checks `GET /api/samples`, `POST /api/compile`, `POST /api/run`, `POST /api/pipeline`
+and `POST /api/pipeline/compare` against the nested-loop and load-use samples, prints `✔`/`✖` per check and exits 1 if anything failed.
+(`npm run demo` runs the pipeline CLI.)

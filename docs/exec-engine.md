@@ -2,7 +2,6 @@
 
 The `src/exec/` folder implements **Member 2 (Instruction Execution / Datapath & Reference Simulator)** in JavaScript (ESM) for the **CoreVision MIPS Branch Prediction Simulator**, aligned with:
 - `docs/pipeline-contracts.md`
-- `docs/backend-guide.md`
 - `docs/api-flow.md`
 - `Datapath & Reference Simulator.pdf`
 
