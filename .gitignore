@@ -1,6 +1,5 @@
 node_modules/
 dist/
-program-output.json
 *.tsbuildinfo
 .env
 .env.local
