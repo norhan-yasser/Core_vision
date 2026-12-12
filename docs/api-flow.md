@@ -1,8 +1,8 @@
 # Frontend ↔ API
 
-The frontend lives in `frontend/`. Every API call goes through `frontend/src/api/client.js`. The backend lives on the `backend/integration` branch (`npm start`, port 3001); its own reference is `docs/API.md` on that branch.
+The frontend lives in `frontend/`. Every API call goes through `frontend/src/api/client.js`. The backend is in `src/server` (run it with `npm start` in the project root, port 3001); its own reference is `docs/API.md`.
 
-With `VITE_USE_MOCK=true` the app answers from mock JSON in `frontend/src/mocks/`. To use the backend, put `VITE_USE_MOCK=false` and `VITE_API_URL=http://localhost:3001` in `frontend/.env.local`.
+The frontend only uses the real API at `http://localhost:3001`: start the backend first (`npm start` in the project root), then `npm run dev` in `frontend/`. To use another backend, put `VITE_API_URL` in `frontend/.env.local`.
 
 The server does all the work in one request and returns everything: every execution step, every pipeline cycle. Play, pause, step, back and reset run in the browser by moving an index over that data, so there are no step endpoints.
 
@@ -230,7 +230,7 @@ Snapshot {
   predictorState: PredictorState        // after this cycle's update
   retired: 0 | 1                        // an instruction finished WB ("Step instruction" stops here)
   events: string[]                      // plain sentences for the "Why?" panel
-  controlSignals?: object               // optional, see open points
+  controlSignals: { ID, EX, MEM, WB }   // each the 9 control signals of the instruction in that stage, or null for a bubble or flushed stage
 }
 
 Stage {
@@ -298,11 +298,4 @@ The UI only displays `winner`; it doesn't recompute it.
 
 These are on the backend side.
 
-1. **`controlSignals` isn't sent yet.** The Signals page expects:
-   ```json
-   { "ID": { "RegDst": 1, "RegWrite": 1, "ALUSrc": 0, "ALUOp": "10", "MemRead": 0, "MemWrite": 0,
-             "MemToReg": 0, "Branch": 0, "Jump": 0 },
-     "EX": { "...": 0 }, "MEM": { "...": 0 }, "WB": null }
-   ```
-   Values are `0`, `1` or `"X"`, `ALUOp` is `"00" | "01" | "10" | "11" | "XX"`, and a stage is `null` when it is empty or flushed. Without the field the page shows "Control signals not available yet". The backend's test that checks the exact snapshot fields (`tests/pipeline.step6.test.js`) needs updating when this is added.
-2. **`RUNTIME_ERROR` has no `details`.** Adding `details: [{ line, message }]` (the instruction's `line`) lets the editor underline the failing line instead of only showing a toast.
+1. **`RUNTIME_ERROR` has no `details`.** Adding `details: [{ line, message }]` (the instruction's `line`) lets the editor underline the failing line instead of only showing a toast.
