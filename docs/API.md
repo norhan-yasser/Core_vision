@@ -10,9 +10,9 @@ HTTP JSON API for the MIPS branch-prediction simulator. Base URL: `http://localh
   unknown routes return `NOT_FOUND`, and any other failure returns `INTERNAL_ERROR`.
 - Error shape (all errors): `{ "ok": false, "error": { "code": "…", "message": "…", "details": [ … ] } }`
   (`details` only on `COMPILE_ERROR`; omitted otherwise).
-- Note: handlers currently live in `src/server/handlers.js` on top of the **fakes** in `src/fakes/`
-  (`assemble`, `execute`, `createPredictor`, `runOnTrace`, `SAMPLES`); the **real** pipeline is `src/pipeline/`.
-- `predictor` names (`PREDICTOR_NAMES`): `alwaysTaken`, `alwaysNotTaken`, `btfnt`, `oneBit`, `twoBit`, `gshare`.
+- Handlers live in `src/server/handlers.js` and use the real modules: `assemble` (`src/parser`), `execute` (`src/exec`),
+  `createPredictor` / `runOnTrace` (`src/predictors`), `SAMPLES` (`src/samples`) and `createPipeline` / `computeMetrics` (`src/pipeline`).
+- `predictor` names (`PREDICTOR_NAMES`): `alwaysTaken`, `alwaysNotTaken`, `btfnt`, `oneBit`, `twoBit`, `gshare`, `tournament`.
 - Predictor `config`: validated keys `tableSize` (`8|16|32|64`), `historyBits` (integer `1..8`), `forwarding` (`boolean`);
   other keys are passed through to `createPredictor(name, config)` (e.g. `counterBits`, `initialState`).
 - Pipeline `config.forwarding` default `true`; pipeline `config` also accepts `branchResolution` (`"EX"`, default).
@@ -63,7 +63,7 @@ curl http://localhost:3001/api/samples
   "stats": { "instructions": 8, "labels": 2 } }
 ```
 `instructions[i]`: `index`, `pc` (`.text` base `0x00400000` + 4·i), `line`, `text`, `op`
-(`ADD ADDI SUB AND OR XOR NOR ANDI ORI LUI LW SW BEQ BNE J JAL JR NOP`; `fakeExecEngine` also accepts `ADDU/SUBU`),
+(`ADD ADDU SUB SUBU AND OR XOR NOR ADDI ANDI ORI LUI LW SW BEQ BNE J JAL JR NOP`),
 `rs/rt/rd` (register numbers 0–31 or null), `imm`, `targetAddress`, plus `source`/`fromPseudo`.
 `data[i]`: `{ address, value, … }` (`.data` base `0x10010000`). `stats.instructions` = instruction count; `stats.labels` = symbol count.
 **Error example:** `{ "ok": false, "error": { "code": "COMPILE_ERROR", "message": "The program has errors.", "details": [ { "line": 3, "message": "Unknown register $t12" } ] } }`
@@ -111,15 +111,16 @@ curl -X POST http://localhost:3001/api/run -H 'Content-Type: application/json' \
                    "stall": false, "flush": null, "forwarding": { "A": "NONE", "B": "NONE" }, "branchResolved": null,
                    "registers": { "$zero": 0, "…": 0 }, "changedRegisters": [], "memoryAccess": null,
                    "predictorState": { "type": "twoBit", "table": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-                   "retired": 0, "events": [] } ],
+                   "retired": 0, "events": [],
+                   "controlSignals": { "ID": null, "EX": null, "MEM": null, "WB": null } } ],
   "metrics": { "totalCycles": 38, "retiredInstructions": 26, "fetched": 34, "flushedInstructions": 8, "stallCycles": 0,
                "CPI": 1.46, "IPC": 0.68, "branches": 10, "mispredictions": 5, "accuracy": 50, "mispredictionRate": 50 },
-  "final": { "registers": {…}, "memory": { "0x10010000": 0 }, "cycles": 38, "retired": 26, "fetched": 34,
+  "final": { "registers": {…}, "memory": {}, "cycles": 38, "retired": 26, "fetched": 34,
              "flushed": 8, "stallCycles": 0, "branches": 10, "mispredictions": 5 },
   "check": { "matchesReference": true } }
 ```
 - `snapshots`: one per cycle; `stages.IF/ID/EX/MEM/WB` = `{index,text,valid,prediction?}` or `null`;
-  `forwarding` `A/B` ∈ `NONE|EX_MEM|MEM_WB`; `branchResolved` `{pc,predicted,actual,correct}` or null; `flush` `{flushedIndexes}` or null; `memoryAccess` `{type,address,value}` or null. Example above shows **cycle 1** trimmed.
+  `forwarding` `A/B` ∈ `NONE|EX_MEM|MEM_WB`; `branchResolved` `{pc,predicted,actual,correct}` or null; `flush` `{flushedIndexes}` or null; `memoryAccess` `{type,address,value}` or null; `controlSignals` `{ID,EX,MEM,WB}`, each the control signals of the instruction in that stage or null for a bubble or flushed stage. Example above shows **cycle 1** trimmed.
 - `metrics` (from `computeMetrics`): `totalCycles retiredInstructions fetched flushedInstructions stallCycles CPI IPC branches mispredictions accuracy mispredictionRate`.
 - `final`: `registers memory cycles retired fetched flushed stallCycles branches mispredictions`. `memory` keys hex `"0x…"`.
 - `check.matchesReference`: pipeline final registers vs plain `execute(program)`; `false` → `PIPELINE_MISMATCH` `500`.
@@ -168,19 +169,13 @@ curl -X POST http://localhost:3001/api/pipeline/compare -H 'Content-Type: applic
 
 Success responses are never `{ ok:false, … }`. `GET /api/samples` returns a bare array (no `ok`); `GET /api/health` returns `{ ok:true }`.
 
-## Currently fake vs real
-
-- **Real:** `src/pipeline/*` (`createPipeline`, `computeMetrics`, forwarding, hazards); `src/server/*`; every test.
-- **Fake (temporary, swappable at one import line in `handlers.js`):** `src/fakes/fakeParser.js`, `fakeExecEngine.js`, `fakePredictors.js`, `samples.js`, `_stubs.js`.
-  Currently `POST /api/compile` falls back to the first sample for unrecognized source (`fakeParser`), `SAMPLES` has 3 programs, and a source containing `ERROR` yields a synthetic `COMPILE_ERROR`. JSON shapes above are stable regardless.
-
 ---
 
 ## How to run
 
 ```bash
-npm install            # express + cors (no other dependencies; Node 18+)
-npm test               # node --test  → all 72 tests must pass
+npm install            # express + cors, and typescript to build the predictors (Node 20+)
+npm test               # builds the predictors, then node --test → all tests must pass
 npm start              # node src/server/app.js  → http://localhost:3001  (PORT env overrides; fallback 3001)
 npm run api-check      # checks a running server; pass another base URL as an argument after --
 ```

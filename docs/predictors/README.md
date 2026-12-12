@@ -1,6 +1,8 @@
 # MIPS32 Branch Engine
 
-A TypeScript branch-direction prediction library for an in-order MIPS32 pipeline simulator. It offers a minimal fetch/execute integration API, 41 selectable predictor models, optional research-input events, resolved-trace comparison and synthetic regression workloads.
+The branch prediction engine of this project: a TypeScript branch-direction prediction library for the in-order MIPS32 pipeline in `src/pipeline`. It offers a minimal fetch/execute integration API, 41 selectable predictor models, optional research-input events, resolved-trace comparison and synthetic regression workloads.
+
+The source lives in `src/predictors/engine/` and is compiled to `dist/predictors/` by `npm run build:predictors` (also run automatically before `npm test`, `npm start` and `npm run demo`). The simulator does not use the engine directly: `src/predictors/index.js` is the adapter that exposes the 7 predictors used by the server and the UI (`alwaysTaken`, `alwaysNotTaken`, `btfnt`, `oneBit`, `twoBit`, `gshare`, `tournament`) on top of the engine's predictor IDs.
 
 ## Features
 
@@ -19,16 +21,20 @@ A TypeScript branch-direction prediction library for an in-order MIPS32 pipeline
 
 ## Quick start
 
+From the project root:
+
 ```bash
 npm install
 npm run build:predictors
 npm test
 ```
 
+The examples below import the compiled engine from the project root (`./dist/predictors/index.js`).
+
 ### Live MIPS32 pipeline
 
 ```ts
-import { PipelineBranchPredictor } from '@mips-simulator/branch-engine';
+import { PipelineBranchPredictor } from './dist/predictors/index.js';
 
 const predictor = new PipelineBranchPredictor('gshare');
 
@@ -52,7 +58,7 @@ console.log({ nextFetchAddress, accuracy: report.stats.accuracy, mpki: report.mp
 ### Compare predictors on a resolved trace
 
 ```ts
-import { CompareBranchPredictors } from '@mips-simulator/branch-engine';
+import { CompareBranchPredictors } from './dist/predictors/index.js';
 
 const comparison = new CompareBranchPredictors([
   'always-not-taken',
@@ -76,14 +82,14 @@ The comparison object selects its predictor IDs in the constructor. Use `.setPre
 
 ## Public API
 
-The package root exposes exactly two runtime classes:
+The engine entry point (`src/predictors/engine/index.ts`, compiled to `dist/predictors/index.js`) exposes exactly two runtime classes:
 
 | Class | Purpose |
 |---|---|
 | `PipelineBranchPredictor` | Connects one predictor to one live in-order MIPS32 pipeline. Methods: `predict()`, `update()`, `getStats()`, `reset()` and advanced `feedInput()`. |
 | `CompareBranchPredictors` | Selects predictor IDs in its constructor, lets you replace them through `.setPredictors(selections)`, and compares them through `.compare(trace, options?)`. |
 
-The package also exports TypeScript types such as `BranchInput`, `PredictionTicket`, `PipelinePredictionReport`, `PredictorStatsSnapshot`, `PredictorSelection`, `ResolvedBranchInput`, `BenchmarkOptions`, `ComparisonResult` and `PredictorStorageEstimate`.
+The entry point also exports TypeScript types such as `BranchInput`, `PredictionTicket`, `PipelinePredictionReport`, `PredictorStatsSnapshot`, `PredictorSelection`, `ResolvedBranchInput`, `BenchmarkOptions`, `ComparisonResult` and `PredictorStorageEstimate`.
 
 `PipelineBranchPredictor` derives the MIPS32 fall-through address (`PC + 4`), generates private dynamic branch identity, and tracks nested speculative ancestry from branch addresses. The caller does not pass child lists, dynamic IDs, resolution cycles or recovery lists. For an in-order pipeline, call `update()` in fetch order. Younger tickets invalidated by an older misprediction must not be updated.
 
@@ -96,18 +102,18 @@ The package also exports TypeScript types such as `BranchInput`, `PredictionTick
 | Neural / weighted history | `perceptron`, `mpp`, `local-perceptron`, `hashed-perceptron`, `piecewise-linear`, `gehl`, `o-gehl` |
 | TAGE and research models | `tage`, `l-tage`, `tage-sc`, `tage-sc-l`, `morsl`, `runlts`, `mpp-tage`, `rabt`, `offset-free-tage-sc`, `ahead-pipelined-tage` |
 
-The exact algorithm idea, paper/PDF links, implementation status, known limitations and research-fidelity labels are documented in [docs/algorithms.md](docs/algorithms.md). Do not treat an **educational / unverified** model as a bit-exact reproduction or as evidence for published accuracy, MPKI, timing, energy or hardware area.
+The exact algorithm idea, paper/PDF links, implementation status, known limitations and research-fidelity labels are documented in [algorithms.md](algorithms.md). Do not treat an **educational / unverified** model as a bit-exact reproduction or as evidence for published accuracy, MPKI, timing, energy or hardware area.
 
 ## Documentation
 
-- [Algorithm overview and research references](docs/algorithms.md)
-- [Complete integration and API guide](docs/usage.md)
+- [Algorithm overview and research references](algorithms.md)
+- [Complete integration and API guide](usage.md)
 
 The usage guide describes every public class method, constructor input, result field, statistics field, MPKI calculation, storage-estimate field, optional metadata field, input event family, lifecycle state and bundled example.
 
 ## Examples
 
-Build first, then run:
+Build first, then run from the project root:
 
 ```bash
 node examples/predictors/pipeline-session.mjs
@@ -141,10 +147,6 @@ npm run benchmark:synthetic -- --trace alternating --predictors always-not-taken
 ## Academic project information
 
 Developed as an academic project associated with the Faculty of Engineering, Zagazig University, Computer and Systems Engineering Department. This academic affiliation is descriptive only and does not imply official university endorsement, ownership or sponsorship.
-
-## Repository name and package name
-
-The GitHub repository name or local checkout folder does not need to match the npm package name. The package currently identifies itself as `@mips-simulator/branch-engine`; a repository named `mips-simulator`, `branch-engine` or another name can contain this package without conflict. Import statements use the package name after it is installed, not the GitHub repository's folder name.
 
 ## License
 
