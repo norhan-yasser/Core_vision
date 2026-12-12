@@ -4,7 +4,17 @@ An educational simulator of a MIPS processor with a 5-stage pipeline. Write a MI
 
 ## Screenshots
 
-_Screenshots will be added here._
+**Dashboard:** headline metrics for the nested loop with the 2-bit predictor.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+**Pipeline:** cycle-by-cycle view with a misprediction flush.
+
+![Pipeline](docs/screenshots/pipeline.png)
+
+**Compare:** the 7 predictors on the same program.
+
+![Compare](docs/screenshots/compare.png)
 
 ## Features
 
