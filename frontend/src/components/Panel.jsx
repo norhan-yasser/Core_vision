@@ -3,7 +3,7 @@ import { cx } from '../lib/format.js'
 /** Card container used by every page. */
 export default function Panel({ title, subtitle, actions, children, className, bodyClassName, icon: Icon, flush = false }) {
   return (
-    <section className={cx('flex min-w-0 flex-col rounded-xl border border-moss/60 bg-deep shadow-[0_1px_0_rgb(218_241_222/0.03)_inset]', className)}>
+    <section className={cx('flex min-w-0 flex-col rounded-xl border border-moss/60 bg-deep shadow-[0_1px_0_rgb(244_214_176/0.03)_inset]', className)}>
       {(title || actions) && (
         <header className="flex min-h-11 items-center justify-between gap-3 border-b border-moss/50 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-2">

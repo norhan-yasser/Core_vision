@@ -18,12 +18,16 @@ import {
   counterBitsFor,
   counterLongLabel,
   isStatic,
+  tournamentIndexes,
+  tournamentLocalBits,
+  TOURNAMENT_GLOBAL_BITS,
 } from '../lib/predictors.js'
 import { hex, cx } from '../lib/format.js'
 import AnimStyles from './predictor/AnimStyles.jsx'
 import PatternTable from './predictor/PatternTable.jsx'
 import FsmDiagram from './predictor/FsmDiagram.jsx'
 import GhrView from './predictor/GhrView.jsx'
+import TournamentView from './predictor/TournamentView.jsx'
 import BranchHistory from './predictor/BranchHistory.jsx'
 import { usePredictorView, changedIndexes } from './predictor/usePredictorView.js'
 
@@ -208,13 +212,29 @@ export default function Predictor() {
   const state = v?.state ?? null
   const prevState = v?.prevState ?? null
   const historyBits = state?.historyBits ?? s.historyBits
-  const staticPred = isStatic(predictor) || (state && !state.table)
+  const staticPred = isStatic(predictor) || (state && !state.table && !state.localTable)
 
-  // FSM: the counter used now
-  const fsmTable = state?.table ?? null
-  const fsmPrevTable = prevState?.table ?? null
-  const fsmIndex = v?.usedIndex ?? null
-  const fsmCaption = fsmIndex !== null ? `Entry ${fsmIndex}` : null
+  let fsmTable = state?.table ?? null
+  let fsmPrevTable = prevState?.table ?? null
+  let fsmIndex = v?.usedIndex ?? null
+  let fsmCaption = fsmIndex !== null ? `Entry ${fsmIndex}` : null
+  let fsmBits = bits
+  if (predictor === 'tournament' && state?.localTable && v?.branch?.pc != null) {
+    const idx = tournamentIndexes(v.formulaState?.localTable ? v.formulaState : state, v.branch.pc)
+    const comp = state.chosen === 'global' ? 'global' : state.chosen === 'local' ? 'local' : null
+    if (comp === 'global') {
+      fsmTable = state.globalTable
+      fsmPrevTable = prevState?.globalTable
+      fsmIndex = idx.global
+      fsmBits = TOURNAMENT_GLOBAL_BITS
+    } else if (comp === 'local') {
+      fsmTable = state.localTable
+      fsmPrevTable = prevState?.localTable
+      fsmIndex = idx.local
+      fsmBits = tournamentLocalBits(bits)
+    } else fsmIndex = null
+    fsmCaption = comp && fsmIndex !== null ? `${comp} table entry ${fsmIndex}` : null
+  }
   const fsmCurrent = fsmTable && fsmIndex !== null ? fsmTable[fsmIndex] ?? null : null
   const fsmPrevious = fsmPrevTable && fsmIndex !== null ? fsmPrevTable[fsmIndex] ?? null : null
   const resolvedNow = v && !v.pending && v.actual !== null
@@ -301,19 +321,19 @@ export default function Predictor() {
           <CurrentBranchCard v={v} view={view} />
 
           <Panel
-            title={staticPred ? 'Rule' : bits === 2 ? '2-bit state machine' : `${bits}-bit counter state machine`}
-            subtitle={staticPred ? predictorLabel(predictor) : fsmCaption ? `${fsmCaption}${fsmCurrent !== null ? ` · ${counterLongLabel(fsmCurrent, bits)}` : ''}` : PREDICTOR_DESCRIPTIONS[predictor]}
+            title={staticPred ? 'Rule' : fsmBits === 2 ? '2-bit state machine' : `${fsmBits}-bit counter state machine`}
+            subtitle={staticPred ? predictorLabel(predictor) : fsmCaption ? `${fsmCaption}${fsmCurrent !== null ? ` · ${counterLongLabel(fsmCurrent, fsmBits)}` : ''}` : PREDICTOR_DESCRIPTIONS[predictor]}
           >
             {staticPred ? (
               <StaticRule predictor={predictor} branch={v.branch} predicted={v.predicted} />
             ) : fsmCurrent === null ? (
               <>
-                <FsmDiagram bits={bits} stepKey={v.stepKey} />
+                <FsmDiagram bits={fsmBits} stepKey={v.stepKey} />
                 <p className="mt-2 text-xs text-fog">No entry is in use at this step.</p>
               </>
             ) : (
               <FsmDiagram
-                bits={bits}
+                bits={fsmBits}
                 current={fsmCurrent}
                 previous={resolvedNow ? fsmPrevious : null}
                 outcome={resolvedNow ? v.actual : null}
@@ -322,7 +342,7 @@ export default function Predictor() {
             )}
           </Panel>
 
-          {!staticPred && (
+          {!staticPred && predictor !== 'tournament' && (
             <Panel
               className="xl:col-span-2"
               title="Pattern history table"
@@ -332,19 +352,35 @@ export default function Predictor() {
             </Panel>
           )}
 
-          {predictor === 'gshare' && state && (
+          {predictor === 'tournament' && !staticPred && (
+            <Panel className="xl:col-span-2" title="Tournament tables" subtitle="A selector entry, picked by the global history, decides whether to trust the local or the global predictor.">
+              <TournamentView
+                state={state}
+                prevState={prevState}
+                formulaState={v.formulaState}
+                pc={v.branch?.pc ?? null}
+                bits={bits}
+                historyBits={historyBits}
+                stepKey={v.stepKey}
+              />
+            </Panel>
+          )}
+
+          {(predictor === 'gshare' || predictor === 'tournament') && state && (
             <Panel className="xl:col-span-2" title="Global history" subtitle="Newest outcome enters on the right (1 = Taken).">
               <div className="grid gap-6 lg:grid-cols-2">
                 <GhrView ghr={state.ghr} bits={historyBits} label="GHR after this step" />
-                <GhrView
-                  ghr={v.formulaState?.ghr ?? state.ghr}
-                  bits={historyBits}
-                  pc={v.branch?.pc ?? null}
-                  size={v.size}
-                  dataIndex={view === 'trace' ? v.usedIndex : null}
-                  showFormula
-                  label="GHR used for this prediction"
-                />
+                {predictor === 'gshare' && (
+                  <GhrView
+                    ghr={v.formulaState?.ghr ?? state.ghr}
+                    bits={historyBits}
+                    pc={v.branch?.pc ?? null}
+                    size={v.size}
+                    dataIndex={view === 'trace' ? v.usedIndex : null}
+                    showFormula
+                    label="GHR used for this prediction"
+                  />
+                )}
               </div>
             </Panel>
           )}

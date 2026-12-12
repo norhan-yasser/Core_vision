@@ -9,7 +9,9 @@ import {
   TABLE_PREDICTORS,
   COUNTER_PREDICTORS,
   HISTORY_PREDICTORS,
+  INITIAL_STATE_PREDICTORS,
   initialStateOptions,
+  initialStateBits,
   PREDICTOR_DESCRIPTIONS,
 } from '../lib/predictors.js'
 import Button from '../components/Button.jsx'
@@ -53,6 +55,7 @@ export default function ConfigDrawer() {
   const usesTable = [...inUse].some((p) => TABLE_PREDICTORS.includes(p))
   const usesCounters = [...inUse].some((p) => COUNTER_PREDICTORS.includes(p))
   const usesHistory = [...inUse].some((p) => HISTORY_PREDICTORS.includes(p))
+  const usesInitialState = [...inUse].some((p) => INITIAL_STATE_PREDICTORS.includes(p))
 
   const togglePredictor = (p) => {
     const has = config.predictors.includes(p)
@@ -127,7 +130,7 @@ export default function ConfigDrawer() {
           )}
 
           {usesCounters && (
-            <Field label="Counter bits" htmlFor="cfg-bits" help="Bits per saturating counter (2-bit, GShare). More bits → slower to change its mind.">
+            <Field label="Counter bits" htmlFor="cfg-bits" help="Bits per saturating counter (GShare, Tournament). More bits → slower to change its mind.">
               <select id="cfg-bits" className={selectCls} value={config.counterBits} onChange={(e) => setConfig({ counterBits: Number(e.target.value) })}>
                 {[1, 2, 3].map((n) => (
                   <option key={n} value={n}>
@@ -139,7 +142,7 @@ export default function ConfigDrawer() {
           )}
 
           {usesHistory && (
-            <Field label="History bits" htmlFor="cfg-hist" help="Length of the global history register (GShare): how many past outcomes are remembered.">
+            <Field label="History bits" htmlFor="cfg-hist" help="Length of the global history register (GShare, Tournament): how many past outcomes are remembered.">
               <select id="cfg-hist" className={selectCls} value={config.historyBits} onChange={(e) => setConfig({ historyBits: Number(e.target.value) })}>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <option key={n} value={n}>
@@ -150,10 +153,10 @@ export default function ConfigDrawer() {
             </Field>
           )}
 
-          {usesTable && (
-            <Field label="Initial state" htmlFor="cfg-init" help="Value every counter starts with before the first branch. Labels follow the counter bits.">
+          {usesInitialState && (
+            <Field label="Initial state" htmlFor="cfg-init" help="Value every counter starts with before the first branch (2-bit, GShare).">
               <select id="cfg-init" className={selectCls} value={config.initialState} onChange={(e) => setConfig({ initialState: Number(e.target.value) })}>
-                {initialStateOptions(config.counterBits).map((o) => (
+                {initialStateOptions(initialStateBits(config)).map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>
