@@ -6,7 +6,7 @@
  * to verify pipeline correctness and generate the branch trace for predictors.
  *
  * Exported as both `execute` (CoreVision repo/backend contract) and
- * `runReference` (CoreVision Member 2 specification).
+ * `runReference` (execution module specification).
  */
 
 import { RegisterFile, REG_NAMES } from "./registerFile.js";
@@ -169,7 +169,7 @@ export function execute(program, maxStepsOrOptions = 10000) {
 }
 
 /**
- * Alias matching the Member 2 specification (`runReference(program, options)`).
+ * Alias matching the execution module specification (`runReference(program, options)`).
  */
 export function runReference(program, options = {}) {
   return execute(program, options);

@@ -38,7 +38,7 @@ The package also exports TypeScript types for inputs, options and results. Types
 ### The smallest working example
 
 ```ts
-import { PipelineBranchPredictor } from '@mips-simulator/branch-engine';
+import { PipelineBranchPredictor } from './dist/predictors/index.js';
 
 const branchPredictor = new PipelineBranchPredictor('gshare');
 
@@ -242,7 +242,7 @@ Most integrations should use only `predict()` and `update()`. `feedInput()` is a
 The host must declare every feature it can provide when constructing the predictor. For example, to let a GAg instance incorporate unconditional-branch history:
 
 ```ts
-import { PipelineBranchPredictor } from '@mips-simulator/branch-engine';
+import { PipelineBranchPredictor } from './dist/predictors/index.js';
 
 const predictor = new PipelineBranchPredictor('gag', {
   availableInputs: [
@@ -430,7 +430,7 @@ Use this class when you already have resolved branch outcomes and want to compar
 ### Smallest comparison example
 
 ```ts
-import { CompareBranchPredictors } from '@mips-simulator/branch-engine';
+import { CompareBranchPredictors } from './dist/predictors/index.js';
 
 const comparison = new CompareBranchPredictors([
   'always-not-taken',

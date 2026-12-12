@@ -2,7 +2,7 @@
  * CoreVision — Instruction Execution Module Public Entry Point
  *
  * Exposes all datapath components and the golden reference simulator
- * conforming to docs/pipeline-contracts.md and docs/backend-guide.md.
+ * conforming to docs/pipeline-contracts.md.
  */
 
 export {

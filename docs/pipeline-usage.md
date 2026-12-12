@@ -39,7 +39,7 @@ const metrics = computeMetrics(result);
 ```
 
 All values are counted from the snapshots (cycle by cycle), not estimated with a formula.
-These are the same field names the Frontend expects (`docs/frontend-prompt.md`, section 9).
+These are the same field names the Frontend expects (`docs/api-flow.md`).
 
 ## 3. Suggested `/api/pipeline` handler
 

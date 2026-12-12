@@ -241,7 +241,7 @@ Stage {
 }
 ```
 
-Timing the UI assumes (from `docs/pipeline-contracts.md` on the `backend/integration` branch):
+Timing the UI assumes (from `docs/pipeline-contracts.md`):
 - Branches are predicted in IF and resolved in EX; a mispredict flushes 2 instructions.
 - A load-use hazard costs 1 stall cycle.
 - EX/MEM forwarding wins over MEM/WB, and `$zero` is never forwarded.
