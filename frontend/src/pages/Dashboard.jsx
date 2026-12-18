@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
-import { PieChart, Play, Rows3, ListOrdered, GitBranch } from 'lucide-react'
+import { PieChart, Rows3, ListOrdered, GitBranch, AlertTriangle } from 'lucide-react'
 import { useSim } from '../store/simStore.js'
+import { selectFailure } from '../store/selectors.js'
 import { hex } from '../lib/format.js'
 import PageHeader from '../components/PageHeader.jsx'
 import Panel from '../components/Panel.jsx'
 import EmptyState from '../components/EmptyState.jsx'
-import Button from '../components/Button.jsx'
+import RunButton from '../components/RunButton.jsx'
 import { TNBadge } from '../components/Badge.jsx'
 import CycleBreakdown from './dashboard/CycleBreakdown.jsx'
 
@@ -61,11 +62,8 @@ function BranchTrace({ trace }) {
 
 export default function Dashboard() {
   const pipelineResult = useSim((s) => s.pipelineResult)
-  const busy = useSim((s) => s.busy)
-  const emptySource = useSim((s) => !s.source.trim())
-  const runPipeline = useSim((s) => s.runPipeline)
-  const runTrace = useSim((s) => s.runTrace)
-  const blocked = emptySource ? 'The editor is empty' : busy ? 'Working…' : false
+  const pipelineFailure = useSim(selectFailure('pipeline'))
+  const traceFailure = useSim(selectFailure('trace'))
   const trace = useBranchTrace()
 
   return (
@@ -81,13 +79,9 @@ export default function Dashboard() {
           ) : (
             <EmptyState
               compact
-              icon={Rows3}
-              message="Run in Pipeline mode to see cycles, stalls and flushes."
-              action={
-                <Button variant="primary" size="sm" icon={Play} onClick={runPipeline} loading={busy === 'pipeline'} disabled={blocked}>
-                  Run pipeline
-                </Button>
-              }
+              icon={pipelineFailure ? AlertTriangle : Rows3}
+              message={pipelineFailure ? pipelineFailure.message : 'Press Run to see cycles, stalls and flushes.'}
+              action={<RunButton size="sm" />}
             />
           )}
         </Panel>
@@ -101,13 +95,9 @@ export default function Dashboard() {
           ) : (
             <EmptyState
               compact
-              icon={ListOrdered}
-              message="Run a trace to list every executed branch."
-              action={
-                <Button variant="primary" size="sm" icon={Play} onClick={runTrace} loading={busy === 'run'} disabled={blocked}>
-                  Run trace
-                </Button>
-              }
+              icon={traceFailure ? AlertTriangle : ListOrdered}
+              message={traceFailure ? traceFailure.message : 'Press Run to list every executed branch.'}
+              action={<RunButton size="sm" />}
             />
           )}
         </Panel>

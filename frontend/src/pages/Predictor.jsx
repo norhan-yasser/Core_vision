@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { BrainCircuit, ChevronLeft, ChevronRight, ChevronsRight, RotateCcw, ArrowRight, AlertTriangle, ListOrdered, Rows3 } from 'lucide-react'
+import { BrainCircuit, ChevronLeft, ChevronRight, ChevronsRight, RotateCcw, ArrowRight, AlertTriangle } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useSim } from '../store/simStore.js'
+import { selectFailure } from '../store/selectors.js'
+import RunButton from '../components/RunButton.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import Panel from '../components/Panel.jsx'
 import Legend from '../components/Legend.jsx'
@@ -126,13 +128,13 @@ export default function Predictor() {
       configPredictor: st.config.predictor,
       counterBits: st.config.counterBits,
       historyBits: st.config.historyBits,
-      status: st.status,
-      lastError: st.lastError,
-      busy: st.busy,
     })),
   )
+  const traceFailure = useSim(selectFailure('trace'))
+  const pipelineFailure = useSim(selectFailure('pipeline'))
+  const failure = traceFailure && pipelineFailure ? traceFailure : null
   const actions = useSim(
-    useShallow((st) => ({ setCurrentBranch: st.setCurrentBranch, setMode: st.setMode, runTrace: st.runTrace, runPipeline: st.runPipeline })),
+    useShallow((st) => ({ setCurrentBranch: st.setCurrentBranch, setMode: st.setMode })),
   )
   const [pref, setPref] = useState(null)
   const [selPred, setSelPred] = useState(null)
@@ -161,8 +163,8 @@ export default function Predictor() {
           value={view}
           onChange={pickView}
           options={[
-            { value: 'trace', label: 'Trace replay', disabled: !s.hasRun, title: s.hasRun ? 'Replay every predictor on the branch trace' : 'Run in Trace mode first' },
-            { value: 'pipeline', label: 'Pipeline live', disabled: !s.hasPipe, title: s.hasPipe ? 'Predictor state at the current cycle' : 'Run in Pipeline mode first' },
+            { value: 'trace', label: 'Trace replay', disabled: !s.hasRun, title: s.hasRun ? 'Replay every predictor on the branch trace' : traceFailure ? traceFailure.message : 'Press Run first' },
+            { value: 'pipeline', label: 'Pipeline live', disabled: !s.hasPipe, title: s.hasPipe ? 'Predictor state at the current cycle' : pipelineFailure ? pipelineFailure.message : 'Press Run first' },
           ]}
         />
       }
@@ -175,19 +177,10 @@ export default function Predictor() {
         {header}
         <Panel>
           <EmptyState
-            icon={s.status === 'error' ? AlertTriangle : BrainCircuit}
-            title={s.status === 'error' && s.lastError ? 'The last run failed' : 'No predictor data yet'}
-            message={s.status === 'error' && s.lastError ? s.lastError.message : 'Run in Trace mode to replay all predictors, or in Pipeline mode to watch one predictor live.'}
-            action={
-              <div className="flex gap-2">
-                <Button icon={ListOrdered} onClick={actions.runTrace} loading={s.busy === 'run'} disabled={s.busy ? 'Working…' : false}>
-                  Run trace
-                </Button>
-                <Button variant="primary" icon={Rows3} onClick={actions.runPipeline} loading={s.busy === 'pipeline'} disabled={s.busy ? 'Working…' : false}>
-                  Run pipeline
-                </Button>
-              </div>
-            }
+            icon={failure ? AlertTriangle : BrainCircuit}
+            title={failure ? 'The last run failed' : 'No predictor data yet'}
+            message={failure ? failure.message : 'Press Run to replay all predictors and watch one predictor live.'}
+            action={<RunButton />}
           />
         </Panel>
       </>

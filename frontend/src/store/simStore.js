@@ -26,7 +26,10 @@ export const SPEED_MIN = 100
 export const SPEED_MAX = 1500
 export const NO_ANIMATION_BELOW_MS = 150
 
+const NO_FAILURES = { trace: null, pipeline: null, compare: null }
+
 const EMPTY_RESULTS = {
+  failures: NO_FAILURES,
   runResult: null,
   pipelineResult: null,
   compareResult: null,
@@ -62,7 +65,8 @@ export const useSim = create((set, get) => ({
   samples: [],
   status: 'idle', // idle | compiled | running | paused | finished | error
   mode: 'pipeline', // 'trace' | 'pipeline' — which result the transport controls drive
-  busy: null, // 'compile' | 'run' | 'pipeline' | 'compare' | null
+  busy: null, // 'compile' | 'run' | null
+  pageMode: null,
   compileResult: null,
   compiledSource: null,
   errors: [], // [{ line, message }]
@@ -107,10 +111,10 @@ export const useSim = create((set, get) => ({
   },
 
   // ── API actions ──
-  compile: async ({ quiet = false } = {}) => {
+  compile: async ({ quiet = false, busy = 'compile' } = {}) => {
     const source = get().source
     stopTimer()
-    set({ busy: 'compile' })
+    set({ busy })
     try {
       const res = await api.compile(source)
       set({ ...EMPTY_RESULTS, compileResult: res, compiledSource: source, errors: [], lastError: null, status: 'compiled', busy: null })
@@ -122,68 +126,62 @@ export const useSim = create((set, get) => ({
     }
   },
 
-  runTrace: async () => {
+  runAll: async () => {
+    if (get().busy) return false
     stopTimer()
-    if (!(await get()._ensureCompiled())) return false
+    if (!(await get().compile({ quiet: true, busy: 'run' }))) return false
     const { source, config } = get()
-    set({ busy: 'run' })
-    try {
-      const res = await api.run({ source, predictors: config.predictors, config: apiConfig(config) })
-      set({ runResult: res, mode: 'trace', currentStep: 0, currentBranch: 0, busy: null, errors: [], lastError: null, status: 'paused' })
-      get().play()
-      return true
-    } catch (e) {
-      get()._fail(e)
-      return false
-    }
-  },
+    const body = { source, predictors: config.predictors, config: apiConfig(config) }
+    set({ busy: 'run', failures: { ...NO_FAILURES }, errors: [], lastError: null })
 
-  runPipeline: async () => {
-    stopTimer()
-    if (!(await get()._ensureCompiled())) return false
-    const { source, config } = get()
-    set({ busy: 'pipeline' })
-    try {
-      const res = await api.pipeline({ source, predictor: config.predictor, config: apiConfig(config), maxCycles: 10000 })
-      set({ pipelineResult: res, mode: 'pipeline', currentCycle: 0, busy: null, errors: [], lastError: null, status: 'paused' })
-      if (res.check && res.check.matchesReference === false) {
-        toast.warning('Pipeline result does not match the reference execution.')
-      }
+    const activate = (mode) => {
+      set({ mode, status: 'paused' })
       get().play()
-      return true
-    } catch (e) {
-      get()._fail(e)
-      return false
     }
-  },
+    const fail = (key, e) => {
+      const failure = { code: e?.code ?? 'INTERNAL_ERROR', message: e?.message ?? 'Something went wrong.' }
+      const lines = failure.code === 'RUNTIME_ERROR' ? (e?.details ?? []).filter((d) => d && Number.isFinite(d.line)) : []
+      set((st) => ({ failures: { ...st.failures, [key]: failure }, ...(lines.length ? { errors: lines } : {}) }))
+    }
+    let pipelineDone = false
 
-  /** Compare page: accuracy (POST /api/run) + cycles (POST /api/pipeline/compare) for config.predictors. */
-  comparePipeline: async () => {
-    stopTimer()
-    if (!(await get()._ensureCompiled())) return false
-    const { source, config } = get()
-    set({ busy: 'compare' })
-    try {
-      const body = { source, predictors: config.predictors, config: apiConfig(config) }
-      const [runRes, cmpRes] = await Promise.all([api.run(body), api.comparePipeline(body)])
-      // The transport keeps driving an existing pipeline result; otherwise it drives the new trace.
-      const mode = get().mode === 'pipeline' && get().pipelineResult ? 'pipeline' : 'trace'
-      set({
-        runResult: runRes,
-        compareResult: cmpRes,
-        mode,
-        currentStep: 0,
-        currentBranch: 0,
-        busy: null,
-        errors: [],
-        lastError: null,
-        status: mode === 'trace' ? 'paused' : get().status,
+    const trace = api
+      .run(body)
+      .then((res) => {
+        set({ runResult: res, currentStep: 0, currentBranch: 0 })
+        const page = get().pageMode
+        if (page === 'trace' || (page !== 'pipeline' && pipelineDone && !get().pipelineResult)) activate('trace')
       })
-      return true
-    } catch (e) {
-      get()._fail(e)
-      return false
-    }
+      .catch((e) => fail('trace', e))
+
+    const pipeline = api
+      .pipeline({ source, predictor: config.predictor, config: apiConfig(config), maxCycles: 10000 })
+      .then((res) => {
+        pipelineDone = true
+        set({ pipelineResult: res, currentCycle: 0 })
+        if (res.check && res.check.matchesReference === false) toast.warning('Pipeline result does not match the reference execution.')
+        if (get().pageMode !== 'trace') activate('pipeline')
+      })
+      .catch((e) => {
+        pipelineDone = true
+        fail('pipeline', e)
+        if (get().pageMode !== 'pipeline' && get().runResult && get().mode !== 'trace') activate('trace')
+      })
+
+    const compare = api
+      .comparePipeline(body)
+      .then((res) => set({ compareResult: res }))
+      .catch((e) => fail('compare', e))
+
+    await Promise.all([trace, pipeline, compare])
+    const failed = Object.values(get().failures).filter(Boolean)
+    for (const message of new Set(failed.map((f) => f.message))) toast.error(message)
+    const allFailed = failed.length === 3
+    set((st) => ({
+      busy: null,
+      ...(allFailed ? { status: 'error', lastError: failed[0] } : st.status === 'compiled' ? { status: 'paused' } : {}),
+    }))
+    return !allFailed
   },
 
   // ── transport (client-side only) ──
@@ -240,6 +238,8 @@ export const useSim = create((set, get) => ({
     }
   },
 
+  setPageMode: (pageMode) => set({ pageMode }),
+
   /** Switch which result the transport drives (pages call this through useModeForPage). */
   setMode: (mode) => {
     const s = get()
@@ -292,12 +292,6 @@ export const useSim = create((set, get) => ({
       stopTimer()
       set({ [key]: clamp(next, 0, Math.max(0, len - 1)), status: 'finished' })
     } else set({ [key]: next })
-  },
-
-  _ensureCompiled: async () => {
-    const s = get()
-    if (s.compileResult && s.compiledSource === s.source) return true
-    return get().compile({ quiet: true })
   },
 
   _fail: (err) => {

@@ -2,11 +2,12 @@ import { useMemo } from 'react'
 import { BarChart3, Sparkles, AlertTriangle, Grid3x3, Table2, Target, Timer, Gauge, Layers } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useSim } from '../store/simStore.js'
+import { selectFailure } from '../store/selectors.js'
+import RunButton from '../components/RunButton.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import Panel from '../components/Panel.jsx'
 import Legend from '../components/Legend.jsx'
 import EmptyState from '../components/EmptyState.jsx'
-import Button from '../components/Button.jsx'
 import { PREDICTORS, usePredictorColors, predictorLabel } from '../lib/predictors.js'
 import { num, cx } from '../lib/format.js'
 import { buildRows, summarySentence } from './compare/compareData.js'
@@ -32,10 +33,8 @@ function Controls() {
       source: st.source,
       samples: st.samples ?? EMPTY,
       predictors: st.config.predictors,
-      busy: st.busy,
       setConfig: st.setConfig,
       loadSample: st.loadSample,
-      comparePipeline: st.comparePipeline,
     })),
   )
   const matched = s.samples.find((x) => x.source.trim() === s.source.trim())
@@ -90,15 +89,6 @@ function Controls() {
           </div>
         </fieldset>
 
-        <Button
-          variant="primary"
-          icon={BarChart3}
-          onClick={s.comparePipeline}
-          loading={s.busy === 'compare'}
-          disabled={s.busy ? 'Working…' : !s.source.trim() ? 'The editor is empty: pick a sample or write a program' : false}
-        >
-          Compare
-        </Button>
       </div>
     </Panel>
   )
@@ -111,12 +101,15 @@ export default function Compare() {
       runResult: st.runResult,
       compareResult: st.compareResult,
       configured: st.config.predictor,
-      status: st.status,
-      lastError: st.lastError,
       busy: st.busy,
-      comparePipeline: st.comparePipeline,
     })),
   )
+  const traceFailure = useSim(selectFailure('trace'))
+  const compareFailure = useSim(selectFailure('compare'))
+  const failure = traceFailure && compareFailure ? traceFailure : null
+  const waiting = s.busy === 'run' ? 'Running…' : 'Press Run.'
+  const traceMissing = traceFailure ? traceFailure.message : waiting
+  const compareMissing = compareFailure ? compareFailure.message : waiting
   const rows = useMemo(() => buildRows(s.runResult, s.compareResult, colors), [s.runResult, s.compareResult, colors])
   const sentence = useMemo(() => summarySentence(rows, s.compareResult, s.runResult, s.configured), [rows, s.compareResult, s.runResult, s.configured])
   const hasAny = Boolean(s.runResult || s.compareResult)
@@ -134,14 +127,10 @@ export default function Compare() {
       {!hasAny ? (
         <Panel>
           <EmptyState
-            icon={s.status === 'error' ? AlertTriangle : BarChart3}
-            title={s.status === 'error' && s.lastError ? 'The last run failed' : 'Nothing compared yet'}
-            message={s.status === 'error' && s.lastError ? s.lastError.message : 'Choose a program and predictors, then press Compare.'}
-            action={
-              <Button variant="primary" icon={BarChart3} onClick={s.comparePipeline} loading={s.busy === 'compare'} disabled={s.busy ? 'Working…' : false}>
-                Compare
-              </Button>
-            }
+            icon={failure ? AlertTriangle : BarChart3}
+            title={failure ? 'The last run failed' : 'Nothing compared yet'}
+            message={failure ? failure.message : 'Choose a program and predictors, then press Run.'}
+            action={<RunButton />}
           />
         </Panel>
       ) : (
@@ -154,22 +143,22 @@ export default function Compare() {
           )}
 
           <div className="grid gap-4 xl:grid-cols-2">
-            <ChartPanel title="Accuracy" icon={Target} missing={noBranches ? 'No branches in this program, so accuracy is undefined.' : 'Needs a trace run.'}>
+            <ChartPanel title="Accuracy" icon={Target} missing={noBranches ? 'No branches in this program, so accuracy is undefined.' : traceMissing}>
               {has('accuracy') ? <RankedBarChart rows={rows} dataKey="accuracy" better="high" domain={[0, 100]} format={(v) => `${num(v)}%`} name="Accuracy" /> : null}
             </ChartPanel>
-            <ChartPanel title="CPI" icon={Gauge} missing="Needs a pipeline compare.">
+            <ChartPanel title="CPI" icon={Gauge} missing={compareMissing}>
               {has('CPI') ? <RankedBarChart rows={rows} dataKey="CPI" better="low" format={(v) => num(v)} name="CPI" /> : null}
             </ChartPanel>
-            <ChartPanel title="Total cycles" icon={Timer} missing="Needs a pipeline compare.">
+            <ChartPanel title="Total cycles" icon={Timer} missing={compareMissing}>
               {has('cycles') ? <RankedBarChart rows={rows} dataKey="cycles" better="low" format={(v) => num(v, 0)} name="Cycles" /> : null}
             </ChartPanel>
-            <ChartPanel title="Stall vs flush" icon={Layers} missing="Needs a pipeline compare.">
+            <ChartPanel title="Stall vs flush" icon={Layers} missing={compareMissing}>
               {has('stalls') || has('flushed') ? <StallFlushChart rows={rows} /> : null}
             </ChartPanel>
           </div>
 
           <Panel title="Miss heatmap" icon={Grid3x3}>
-            {s.runResult ? <MissHeatmap runResult={s.runResult} /> : <p className="py-4 text-center text-sm text-fog">Needs a trace run.</p>}
+            {s.runResult ? <MissHeatmap runResult={s.runResult} /> : <p className="py-4 text-center text-sm text-fog">{traceMissing}</p>}
           </Panel>
 
           <Panel title="All numbers" icon={Table2}>

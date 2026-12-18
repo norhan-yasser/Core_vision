@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { ListOrdered, Play, Code2, GitBranch } from 'lucide-react'
+import { ListOrdered, Code2, GitBranch } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSim } from '../store/simStore.js'
-import { useModeForPage } from '../store/selectors.js'
+import { useModeForPage, selectFailure } from '../store/selectors.js'
 import PageHeader from '../components/PageHeader.jsx'
 import Panel from '../components/Panel.jsx'
 import Legend from '../components/Legend.jsx'
 import EmptyState from '../components/EmptyState.jsx'
-import Button from '../components/Button.jsx'
+import RunButton from '../components/RunButton.jsx'
 import ProgramListing from '../components/ProgramListing.jsx'
 import WhatHappened from './execution/WhatHappened.jsx'
 import BranchTable from './execution/BranchTable.jsx'
@@ -19,11 +19,7 @@ export default function Execution() {
   const runResult = useSim((s) => s.runResult)
   const currentStep = useSim((s) => s.currentStep)
   const seek = useSim((s) => s.seek)
-  const runTrace = useSim((s) => s.runTrace)
-  const busy = useSim((s) => s.busy)
-  const status = useSim((s) => s.status)
-  const lastError = useSim((s) => s.lastError)
-  const emptySource = useSim((s) => !s.source.trim())
+  const err = useSim(selectFailure('trace'))
   const symbols = useSim((s) => s.compileResult?.symbols)
   const listRef = useRef(null)
 
@@ -53,7 +49,6 @@ export default function Execution() {
   }, [step, instructions])
 
   if (!runResult) {
-    const err = status === 'error' && lastError
     return (
       <>
         <PageHeader title="Execution & branch trace" />
@@ -61,12 +56,10 @@ export default function Execution() {
           <EmptyState
             icon={ListOrdered}
             title={err ? 'The last run failed' : 'No trace yet'}
-            message={err ? lastError.message : 'Run the program in Trace mode: it executes once, records every branch outcome, and replays the predictors on that trace.'}
+            message={err ? err.message : 'Write a program or pick a sample, then press Run.'}
             action={
               <div className="flex gap-2">
-                <Button variant="primary" icon={Play} onClick={runTrace} loading={busy === 'run'} disabled={emptySource ? 'The editor is empty' : busy ? 'Working…' : false}>
-                  Run trace
-                </Button>
+                <RunButton />
                 <Link to="/" className="inline-flex h-8 items-center gap-2 rounded-lg bg-pine px-3 text-sm font-medium text-mint ring-1 ring-inset ring-moss hover:bg-moss">
                   <Code2 className="size-4" aria-hidden /> Open editor
                 </Link>

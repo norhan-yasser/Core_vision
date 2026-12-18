@@ -57,9 +57,16 @@ export function useModeForPage(mode) {
   const has = useSim((s) => Boolean(mode === 'pipeline' ? s.pipelineResult : s.runResult))
   useEffect(() => {
     const s = useSim.getState()
+    s.setPageMode(mode)
+    return () => useSim.getState().setPageMode(null)
+  }, [mode])
+  useEffect(() => {
+    const s = useSim.getState()
     if (has && s.mode !== mode) s.setMode(mode)
   }, [mode, has])
 }
+
+export const selectFailure = (key) => (s) => s.failures?.[key] ?? (s.status === 'error' ? s.lastError : null)
 
 /**
  * Memory view at the current cycle: .data words (from compile) + every address written so far,

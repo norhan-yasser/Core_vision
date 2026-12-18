@@ -40,7 +40,6 @@ export const useUI = create((set, get) => ({
   rightPanelOpen: read('cv.rightPanel', wide()),
   sidebarCollapsed: read('cv.sidebarCollapsed', !wide()),
   configOpen: false,
-  runChoice: read('cv.runChoice', 'pipeline'), // which Run the main button triggers
   registerBase: read('cv.registerBase', 'dec'), // 'dec' | 'hex'
   theme: initialTheme,
   diagramZoom: initialZoom,
@@ -55,10 +54,6 @@ export const useUI = create((set, get) => ({
     set({ sidebarCollapsed: !get().sidebarCollapsed })
   },
   setConfigOpen: (open) => set({ configOpen: open }),
-  setRunChoice: (choice) => {
-    write('cv.runChoice', choice)
-    set({ runChoice: choice })
-  },
   toggleTheme: () => {
     const theme = get().theme === 'light' ? 'dark' : 'light'
     write('cv.theme', theme)

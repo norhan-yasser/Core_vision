@@ -18,7 +18,7 @@ function useShortcuts() {
       const s = useSim.getState()
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault()
-        return useUI.getState().runChoice === 'trace' ? s.runTrace() : s.runPipeline()
+        return s.runAll()
       }
       if (isTyping(e.target) || e.altKey || e.ctrlKey || e.metaKey || useUI.getState().configOpen) return
       if (e.key === ' ') {
