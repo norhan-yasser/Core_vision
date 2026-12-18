@@ -60,16 +60,6 @@ export const STATIC_RULES = {
   btfnt: 'Backward Taken, Forward Not taken: if the target address is lower than the branch PC (a loop), predict Taken; otherwise Not taken.',
 }
 
-export const PREDICTOR_DESCRIPTIONS = {
-  alwaysTaken: STATIC_RULES.alwaysTaken,
-  alwaysNotTaken: STATIC_RULES.alwaysNotTaken,
-  btfnt: STATIC_RULES.btfnt,
-  oneBit: 'One bit per table entry remembers the last outcome of the branch mapped there.',
-  twoBit: 'A saturating counter per entry: it takes two wrong guesses in a row to flip the prediction.',
-  gshare: 'Counters indexed by (PC >> 2) XOR global history, so the same branch can learn different patterns.',
-  tournament: 'A local predictor and a global predictor compete; a selector table learns which one to trust per branch.',
-}
-
 export const counterBitsFor = (predictor, counterBits) => (predictor === 'oneBit' ? 1 : predictor === 'twoBit' ? 2 : counterBits)
 
 const LABELS = { 1: ['NT', 'T'], 2: ['SNT', 'WNT', 'WT', 'ST'] }
