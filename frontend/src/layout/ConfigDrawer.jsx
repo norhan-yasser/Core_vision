@@ -66,11 +66,11 @@ export default function ConfigDrawer() {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="config-title">
-      <div className="absolute inset-0 bg-night/70 backdrop-blur-[2px]" onClick={() => setOpen(false)} aria-hidden />
+      <div className="absolute inset-0 bg-scrim/70 backdrop-blur-[2px]" onClick={() => setOpen(false)} aria-hidden />
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative flex h-full w-[26rem] max-w-full animate-slide-in flex-col border-l border-moss bg-deep shadow-2xl focus:outline-none"
+        className="relative flex h-full w-[26rem] max-w-full animate-slide-in flex-col border-l border-moss bg-deep shadow-overlay focus:outline-none"
       >
         <header className="flex items-center justify-between border-b border-moss/60 px-5 py-3.5">
           <div>

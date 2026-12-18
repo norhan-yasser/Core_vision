@@ -84,7 +84,7 @@ function RunButton() {
         <ChevronDown className="size-4" />
       </button>
       {open && (
-        <div role="menu" className="absolute left-0 top-full z-50 mt-1.5 w-80 animate-fade-in rounded-xl border border-moss bg-night p-1.5 shadow-2xl">
+        <div role="menu" className="absolute left-0 top-full z-50 mt-1.5 w-80 animate-fade-in rounded-xl border border-moss bg-night p-1.5 shadow-overlay">
           {Object.entries(RUN_OPTIONS).map(([key, o]) => (
             <button
               key={key}

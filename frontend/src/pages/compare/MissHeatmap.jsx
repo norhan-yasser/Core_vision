@@ -42,7 +42,7 @@ export default function MissHeatmap({ runResult }) {
             <div
               key={t.n}
               onMouseEnter={(e) => show(e, { kind: 'actual', t })}
-              className={cx(cell, 'grid place-items-center font-mono text-[9px] font-bold', t.taken ? 'bg-taken/80 text-night' : 'bg-nottaken/80 text-night')}
+              className={cx(cell, 'grid place-items-center font-mono text-[9px] font-bold', t.taken ? 'bg-heat-taken text-night' : 'bg-heat-nottaken text-night')}
             >
               {t.taken ? 'T' : 'N'}
             </div>
@@ -84,7 +84,7 @@ export default function MissHeatmap({ runResult }) {
       {hover && (
         <div
           role="tooltip"
-          className="pointer-events-none absolute z-20 w-max max-w-64 -translate-x-1/2 -translate-y-full rounded-md border border-moss bg-night px-2.5 py-1.5 text-[11px] text-mint shadow-lg"
+          className="pointer-events-none absolute z-20 w-max max-w-64 -translate-x-1/2 -translate-y-full rounded-md border border-moss bg-night px-2.5 py-1.5 text-[11px] text-mint shadow-pop"
           style={{ left: hover.x, top: hover.y - 6 }}
         >
           <div className="font-semibold">

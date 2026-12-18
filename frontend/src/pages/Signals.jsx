@@ -54,7 +54,7 @@ function Cell({ sig, cell, used }) {
     )
   if (cell.kind === 'empty')
     return (
-      <td className="px-2 py-1.5 text-center font-mono text-moss" title="No instruction in this stage">
+      <td className="px-2 py-1.5 text-center font-mono text-dim" title="No instruction in this stage">
         ·
       </td>
     )

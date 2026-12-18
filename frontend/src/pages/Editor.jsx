@@ -8,7 +8,6 @@ import Legend from '../components/Legend.jsx'
 import MipsEditor from './editor/MipsEditor.jsx'
 import AssembledView from './editor/AssembledView.jsx'
 import { jumpToLine } from './editor/extensions.js'
-import { SYNTAX } from './editor/mipsLanguage.js'
 import { findSample } from './editor/sampleMatch.js'
 import { cx } from '../lib/format.js'
 
@@ -126,33 +125,6 @@ function SampleInfo() {
   )
 }
 
-const SYNTAX_ROWS = [
-  { sample: 'addi', color: SYNTAX.opcode, cls: 'font-semibold', label: 'opcode' },
-  { sample: 'li', color: SYNTAX.pseudo, cls: 'font-semibold italic', label: 'pseudo-instruction (expanded)' },
-  { sample: '$t0', color: SYNTAX.register, cls: '', label: 'register' },
-  { sample: 'LOOP:', color: SYNTAX.label, cls: 'font-bold', label: 'label' },
-  { sample: '-4 · 0x10', color: SYNTAX.number, cls: '', label: 'immediate' },
-  { sample: '.data', color: SYNTAX.directive, cls: '', label: 'directive' },
-  { sample: '# note', color: SYNTAX.comment, cls: 'italic', label: 'comment' },
-]
-
-function SyntaxHelp() {
-  return (
-    <Panel title="Syntax">
-      <ul className="space-y-1.5 font-mono text-xs">
-        {SYNTAX_ROWS.map((r) => (
-          <li key={r.label}>
-            <span className={r.cls} style={{ color: r.color }}>
-              {r.sample}
-            </span>{' '}
-            <span className="font-sans text-fog">{r.label}</span>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  )
-}
-
 export default function Editor() {
   const [tab, setTab] = useState('source')
   const [view, setView] = useState(null)
@@ -197,7 +169,6 @@ export default function Editor() {
           <div className="flex flex-col gap-4">
             <ProblemsPanel view={view} />
             <SampleInfo />
-            <SyntaxHelp />
           </div>
         </div>
       ) : (

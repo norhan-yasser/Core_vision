@@ -35,7 +35,7 @@ function buildChartTheme() {
       borderRadius: 8,
       color: chart.textStrong,
       fontSize: 12,
-      boxShadow: '0 8px 24px rgb(0 0 0 / 0.25)',
+      boxShadow: 'var(--elev-pop)',
     },
     labelStyle: { color: chart.text, marginBottom: 4 },
     itemStyle: { color: chart.textStrong, padding: 0 },

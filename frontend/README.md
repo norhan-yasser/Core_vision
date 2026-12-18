@@ -39,7 +39,7 @@ src/
 ├── api/        client.js, errors.js
 ├── store/      simStore.js, selectors.js, toastStore.js, uiStore.js
 ├── lib/        format.js, mips.js, predictors.js, chartTheme.js
-├── components/ Panel, StatCard, Badge, StageCell, Legend, EmptyState, Toast, HexValue, Button, Tooltip, Segmented, PageHeader, ProgramListing
+├── components/ Panel, Badge, StageCell, Legend, EmptyState, Toast, HexValue, Button, Tooltip, Segmented, PageHeader, ProgramListing
 ├── layout/     AppShell, Toolbar, Sidebar, StatusBar, ConfigDrawer, RightPanel (Registers, Memory)
 └── pages/      Editor, Dashboard, Execution, Predictor, Pipeline, Datapath, Signals, Compare (+ page sub-folders)
 ```

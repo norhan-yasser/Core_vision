@@ -14,7 +14,7 @@ const th = 'px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wid
 const td = 'px-3 py-1.5 align-middle'
 
 function Reg({ n }) {
-  if (n === null || n === undefined) return <span className="text-moss">—</span>
+  if (n === null || n === undefined) return <span className="text-dim">—</span>
   return (
     <span className="text-mint" title={`register ${n}`}>
       {regName(n)}
@@ -91,7 +91,7 @@ export default function AssembledView() {
                   <td className={cx(td, 'text-fog tabular')}>{ins.index}</td>
                   <td className={cx(td, 'text-sage tabular')}>{hex(ins.pc)}</td>
                   <td className={cx(td, 'max-w-56 truncate text-fog')} title={ins.source}>
-                    <span className="mr-2 text-[10px] text-fog/80">L{ins.line ?? '—'}</span>
+                    <span className="mr-2 text-[10px] text-faint">L{ins.line ?? '—'}</span>
                     {ins.source ?? '—'}
                   </td>
                   <td className={td}>
@@ -115,12 +115,12 @@ export default function AssembledView() {
                   <td className={td}>
                     <Reg n={ins.rd} />
                   </td>
-                  <td className={cx(td, 'text-right tabular', ins.imm === null || ins.imm === undefined ? 'text-moss' : 'text-mint')}>
+                  <td className={cx(td, 'text-right tabular', ins.imm === null || ins.imm === undefined ? 'text-dim' : 'text-mint')}>
                     {ins.imm === null || ins.imm === undefined ? '—' : ins.imm}
                   </td>
                   <td className={cx(td, 'whitespace-nowrap')}>
                     {ins.targetAddress === null || ins.targetAddress === undefined ? (
-                      <span className="text-moss">—</span>
+                      <span className="text-dim">—</span>
                     ) : (
                       <>
                         <span className="text-sage tabular">{hex(ins.targetAddress)}</span>

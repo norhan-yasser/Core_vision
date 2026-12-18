@@ -115,7 +115,7 @@ export default function StageBoxes({ snapshot, prevSnapshot, instrByIndex }) {
               highlighted={st !== null && st.index === highlightIndex}
               onHover={setHighlight}
             />
-            {i < STAGES.length - 1 && <ChevronRight className="size-4 shrink-0 self-center text-moss" aria-hidden />}
+            {i < STAGES.length - 1 && <ChevronRight className="size-4 shrink-0 self-center text-dim" aria-hidden />}
           </div>
         )
       })}

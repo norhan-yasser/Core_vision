@@ -14,7 +14,7 @@ const STATUS = {
   error: { label: 'Error', dot: 'bg-wrong' },
 }
 
-const Sep = () => <span className="text-moss" aria-hidden>·</span>
+const Sep = () => <span className="text-dim" aria-hidden>·</span>
 
 export default function StatusBar() {
   const s = useSim(

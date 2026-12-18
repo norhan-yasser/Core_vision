@@ -66,7 +66,7 @@ function RowTooltip({ hover, cycleNos }) {
     <div
       role="tooltip"
       style={{ left, top: Math.min(top, window.innerHeight - 190) }}
-      className="pointer-events-none fixed z-50 w-72 animate-fade-in rounded-lg border border-moss bg-night p-3 text-xs shadow-2xl"
+      className="pointer-events-none fixed z-50 w-72 animate-fade-in rounded-lg border border-moss bg-night p-3 text-xs shadow-overlay"
     >
       <div className="font-mono text-sm text-mint">{row.text}</div>
       <div className="mt-0.5 font-mono text-[11px] text-fog">

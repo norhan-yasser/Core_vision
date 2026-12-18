@@ -25,7 +25,7 @@ const REGIONS = [
 ]
 
 const STROKE = {
-  dim: 'stroke-moss',
+  dim: 'stroke-wire',
   lit: 'stroke-sage',
   fwd: 'stroke-fwd',
   fwdDim: 'stroke-fwd/25',
@@ -35,7 +35,7 @@ const STROKE = {
   write: 'stroke-taken',
 }
 const MARKER_FILL = {
-  dim: 'fill-moss',
+  dim: 'fill-wire',
   lit: 'fill-sage',
   fwd: 'fill-fwd',
   fwdDim: 'fill-fwd/25',
@@ -64,7 +64,7 @@ function Wire({ d, tone = 'dim', dashed = false, animate = false, arrow = true, 
 
 function Box({ x, y, w, h, label, sub, tone = 'dim', rx = 8, subClass }) {
   const cls = {
-    dim: 'fill-deep stroke-moss',
+    dim: 'fill-deep stroke-wire',
     lit: 'fill-pine stroke-sage',
     read: 'fill-nottaken/15 stroke-nottaken',
     write: 'fill-taken/15 stroke-taken',
@@ -88,7 +88,7 @@ function Box({ x, y, w, h, label, sub, tone = 'dim', rx = 8, subClass }) {
 function Mux({ points, label, lit, labelX, labelY }) {
   return (
     <g>
-      <polygon points={points} strokeWidth={lit ? 2 : 1.5} className={cx(lit ? 'fill-pine stroke-sage' : 'fill-deep stroke-moss', 'transition-colors duration-200')} />
+      <polygon points={points} strokeWidth={lit ? 2 : 1.5} className={cx(lit ? 'fill-pine stroke-sage' : 'fill-deep stroke-wire', 'transition-colors duration-200')} />
       {label && (
         <text x={labelX} y={labelY} textAnchor="middle" className={cx('font-mono text-[10px] font-bold', lit ? 'fill-mint' : 'fill-fog')}>
           {label}
@@ -148,7 +148,7 @@ export default function DatapathSvg({ snapshot, s }) {
 
       {/* stage captions */}
       {REGIONS.map((r) => (
-        <text key={r.stage} x={r.x} y={22} textAnchor="middle" className={cx('font-mono text-[14px] font-bold tracking-widest', s[r.stage] ? 'fill-sage' : 'fill-moss')}>
+        <text key={r.stage} x={r.x} y={22} textAnchor="middle" className={cx('font-mono text-[14px] font-bold tracking-widest', s[r.stage] ? 'fill-sage' : 'fill-dim')}>
           {r.stage}
         </text>
       ))}
@@ -241,14 +241,14 @@ export default function DatapathSvg({ snapshot, s }) {
 
       <Box x={290} y={150} w={120} h={32} label="Hazard unit" tone={s.stall ? 'stall' : 'dim'} rx={6} />
       <g>
-        <ellipse cx={393} cy={215} rx={52} ry={22} strokeWidth={s.ID ? 2 : 1.5} className={cx(s.ID ? 'fill-pine stroke-sage' : 'fill-deep stroke-moss', 'transition-colors duration-200')} />
+        <ellipse cx={393} cy={215} rx={52} ry={22} strokeWidth={s.ID ? 2 : 1.5} className={cx(s.ID ? 'fill-pine stroke-sage' : 'fill-deep stroke-wire', 'transition-colors duration-200')} />
         <text x={393} y={220} textAnchor="middle" className={cx('text-[13px] font-semibold', s.ID ? 'fill-mint' : 'fill-fog')}>
           Control
         </text>
       </g>
       <Box x={330} y={260} w={125} h={140} label="Registers" sub={s.wbWrite ? `write ${s.written.join(', ')}` : undefined} subClass="fill-changed" tone={T(s.ID || s.wbWrite)} />
       <g>
-        <ellipse cx={392} cy={460} rx={38} ry={18} strokeWidth={s.idImm ? 2 : 1.5} className={cx(s.idImm ? 'fill-pine stroke-sage' : 'fill-deep stroke-moss', 'transition-colors duration-200')} />
+        <ellipse cx={392} cy={460} rx={38} ry={18} strokeWidth={s.idImm ? 2 : 1.5} className={cx(s.idImm ? 'fill-pine stroke-sage' : 'fill-deep stroke-wire', 'transition-colors duration-200')} />
         <text x={392} y={464} textAnchor="middle" className={cx('text-[11px] font-semibold', s.idImm ? 'fill-mint' : 'fill-fog')}>
           Sign-ext
         </text>
@@ -260,7 +260,7 @@ export default function DatapathSvg({ snapshot, s }) {
       <polygon
         points="690,262 770,302 770,378 690,418 690,355 706,340 690,325"
         strokeWidth={s.EX ? 2 : 1.5}
-        className={cx(s.EX ? 'fill-pine stroke-sage' : 'fill-deep stroke-moss', 'transition-colors duration-200')}
+        className={cx(s.EX ? 'fill-pine stroke-sage' : 'fill-deep stroke-wire', 'transition-colors duration-200')}
       />
       <text x={738} y={345} textAnchor="middle" className={cx('text-[14px] font-bold', s.EX ? 'fill-mint' : 'fill-fog')}>
         ALU
@@ -291,7 +291,7 @@ export default function DatapathSvg({ snapshot, s }) {
               height={LATCH_H}
               rx={3}
               strokeWidth={active ? 2 : 1.5}
-              className={cx(grey ? 'fill-moss stroke-fog' : active ? 'fill-moss stroke-sage' : 'fill-pine stroke-moss', 'transition-colors duration-200')}
+              className={cx(grey ? 'fill-wire stroke-fog' : active ? 'fill-wire stroke-sage' : 'fill-pine stroke-wire', 'transition-colors duration-200')}
             />
             <text
               x={l.x + 8}

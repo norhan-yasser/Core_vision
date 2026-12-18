@@ -42,7 +42,7 @@ export default function CycleBreakdown({ metrics }) {
         {active && (
           <div
             role="tooltip"
-            className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-moss bg-night px-2 py-1 text-xs text-mint shadow-lg"
+            className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-moss bg-night px-2 py-1 text-xs text-mint shadow-pop"
             style={{ left: `${Math.min(92, Math.max(8, active.left + active.width / 2))}%` }}
           >
             {active.label}: <span className="font-mono">{active.value}</span> <span className="text-fog">({num(active.width, 1)}%)</span>

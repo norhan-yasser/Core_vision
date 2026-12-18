@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { ListOrdered, Play, Code2, Binary, GitBranch, Rows3 } from 'lucide-react'
+import { ListOrdered, Play, Code2, GitBranch } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSim } from '../store/simStore.js'
 import { useModeForPage } from '../store/selectors.js'
-import { REG_NAMES } from '../lib/mips.js'
-import { word, cx } from '../lib/format.js'
-import { useUI } from '../store/uiStore.js'
 import PageHeader from '../components/PageHeader.jsx'
 import Panel from '../components/Panel.jsx'
 import Legend from '../components/Legend.jsx'
@@ -14,55 +11,8 @@ import Button from '../components/Button.jsx'
 import ProgramListing from '../components/ProgramListing.jsx'
 import WhatHappened from './execution/WhatHappened.jsx'
 import BranchTable from './execution/BranchTable.jsx'
-import TraceStrip from './execution/TraceStrip.jsx'
 
 const EMPTY = []
-
-function RegistersUsed({ instructions, step, tick, finalRegisters, atEnd }) {
-  const base = useUI((s) => s.registerBase)
-  const used = useMemo(() => {
-    const set = new Set()
-    for (const ins of instructions) for (const r of [ins.rs, ins.rt, ins.rd]) if (r !== null && r !== undefined) set.add(r)
-    return [...set].sort((a, b) => a - b).map((n) => REG_NAMES[n])
-  }, [instructions])
-
-  if (!used.length) return null
-  // The API sends all 32 registers; only the non-zero ones are worth listing.
-  const finalNonZero = Object.entries(finalRegisters ?? {}).filter(([, v]) => v !== 0)
-  return (
-    <Panel title="Registers used by the program" subtitle="Values after this step · the changed one glows" icon={Binary}>
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 2xl:grid-cols-4">
-        {used.map((name) => {
-          const changed = step?.changedRegister === name
-          const value = step?.registers?.[name]
-          return (
-            <div
-              key={changed ? `${name}-${tick}` : name}
-              className={cx(
-                'flex items-center justify-between rounded-lg px-2.5 py-1.5 font-mono text-xs ring-1 ring-inset',
-                changed ? 'animate-glow text-changed ring-changed/60' : 'bg-pine/60 text-mint ring-moss/60',
-              )}
-            >
-              <span className={changed ? 'text-changed' : 'text-sage'}>{name}</span>
-              <span className="tabular">{value === undefined ? '—' : word(value, base)}</span>
-            </div>
-          )
-        })}
-      </div>
-      {atEnd && finalNonZero.length > 0 && (
-        <p className="mt-3 font-mono text-xs text-fog">
-          Final:{' '}
-          {finalNonZero.map(([r, v], k) => (
-            <span key={r} className="text-mint">
-              {k ? ', ' : ''}
-              {r}={word(v, base)}
-            </span>
-          ))}
-        </p>
-      )}
-    </Panel>
-  )
-}
 
 export default function Execution() {
   useModeForPage('trace')
@@ -118,7 +68,7 @@ export default function Execution() {
                 <Button variant="primary" icon={Play} onClick={runTrace} loading={busy === 'run'} disabled={emptySource ? 'The editor is empty' : busy ? 'Working…' : false}>
                   Run trace
                 </Button>
-                <Link to="/editor" className="inline-flex h-8 items-center gap-2 rounded-lg bg-pine px-3 text-sm font-medium text-mint ring-1 ring-inset ring-moss hover:bg-moss">
+                <Link to="/" className="inline-flex h-8 items-center gap-2 rounded-lg bg-pine px-3 text-sm font-medium text-mint ring-1 ring-inset ring-moss hover:bg-moss">
                   <Code2 className="size-4" aria-hidden /> Open editor
                 </Link>
               </div>
@@ -182,13 +132,6 @@ export default function Execution() {
               <ProgramListing instructions={instructions} currentIndex={step?.index ?? null} />
             </div>
           </Panel>
-          <RegistersUsed
-            instructions={instructions}
-            step={step}
-            tick={currentStep}
-            finalRegisters={runResult.execution?.finalRegisters}
-            atEnd={atEnd}
-          />
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
@@ -199,9 +142,6 @@ export default function Execution() {
             flush
           >
             <BranchTable trace={trace} lastBranch={lastBranch} atBranch={Boolean(step?.branch)} />
-          </Panel>
-          <Panel title="Trace strip" subtitle="One row per branch instruction · columns in time order" icon={Rows3}>
-            <TraceStrip trace={trace} lastBranch={lastBranch} />
           </Panel>
         </div>
       </div>

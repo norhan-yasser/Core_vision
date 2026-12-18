@@ -73,7 +73,7 @@ export const mipsLanguage = StreamLanguage.define({
   languageData: { commentTokens: { line: '#' } },
 })
 
-export const SYNTAX = {
+const SYNTAX = {
   opcode: 'var(--syntax-opcode)',
   pseudo: 'var(--syntax-pseudo)',
   register: 'var(--syntax-register)',

@@ -74,7 +74,7 @@ export default function Sidebar() {
                     aria-hidden
                   />
                   {!collapsed && <span className="truncate">{label}</span>}
-                  {!collapsed && hint && <span className="ml-auto hidden text-[10px] font-normal text-fog/80 xl:inline">{hint.split(' ')[0]}</span>}
+                  {!collapsed && hint && <span className="ml-auto hidden text-[10px] font-normal text-faint xl:inline">{hint.split(' ')[0]}</span>}
                 </>
               )}
             </NavLink>

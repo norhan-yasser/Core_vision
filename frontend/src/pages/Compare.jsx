@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { BarChart3, Sparkles, AlertTriangle, Grid3x3, TrendingUp, Table2, Target, Timer, Gauge, Layers } from 'lucide-react'
+import { BarChart3, Sparkles, AlertTriangle, Grid3x3, Table2, Target, Timer, Gauge, Layers } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useSim } from '../store/simStore.js'
 import PageHeader from '../components/PageHeader.jsx'
@@ -13,7 +13,6 @@ import { buildRows, summarySentence } from './compare/compareData.js'
 import RankedBarChart from './compare/RankedBarChart.jsx'
 import StallFlushChart from './compare/StallFlushChart.jsx'
 import MissHeatmap from './compare/MissHeatmap.jsx'
-import CumulativeAccuracyChart from './compare/CumulativeAccuracyChart.jsx'
 import CompareTable from './compare/CompareTable.jsx'
 
 const EMPTY = []
@@ -171,10 +170,6 @@ export default function Compare() {
 
           <Panel title="Miss heatmap" subtitle="Where each predictor fails: one column per dynamic branch, in execution order" icon={Grid3x3}>
             {s.runResult ? <MissHeatmap runResult={s.runResult} /> : <p className="py-4 text-center text-sm text-fog">Needs the /api/run result.</p>}
-          </Panel>
-
-          <Panel title="Cumulative accuracy" subtitle="Running accuracy after each branch" icon={TrendingUp}>
-            {s.runResult ? <CumulativeAccuracyChart runResult={s.runResult} /> : <p className="py-4 text-center text-sm text-fog">Needs the /api/run result.</p>}
           </Panel>
 
           <Panel title="All numbers" subtitle="Sorted by total cycles (or accuracy when cycles are missing)" icon={Table2}>

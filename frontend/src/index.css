@@ -20,6 +20,15 @@
   --color-taken: #D97706;
   --color-nottaken: #60A5FA;
   --color-changed: #22D3EE;
+  --color-dim: #3A506B;
+  --color-scrim: #0B132B;
+  --color-faint: rgb(132 150 176 / 0.8);
+  --color-wire: #3A506B;
+  --color-heat-taken: rgb(217 119 6 / 0.8);
+  --color-heat-nottaken: rgb(96 165 250 / 0.8);
+  --shadow-panel: var(--elev-panel);
+  --shadow-pop: var(--elev-pop);
+  --shadow-overlay: var(--elev-overlay);
 }
 
 @layer base {
@@ -34,6 +43,9 @@
     --syntax-directive: #5BC0DE;
     --syntax-comment: #8496B0;
     --editor-gutter: #141C36;
+    --elev-panel: inset 0 1px 0 rgb(255 255 255 / 0.03);
+    --elev-pop: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --elev-overlay: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   }
   :root[data-theme='light'] {
     color-scheme: light;
@@ -41,27 +53,36 @@
     --color-deep: #FFFFFF;
     --color-pine: #E8EDF5;
     --color-moss: #C9D3E3;
-    --color-sage: #1D7FA6;
+    --color-sage: #166A8C;
     --color-mint: #0B132B;
     --color-fog: #4B5B75;
-    --color-accent: #1D7FA6;
+    --color-accent: #166A8C;
     --color-highlight: #1C2541;
-    --color-correct: #15803D;
-    --color-wrong: #DC2626;
-    --color-stall: #B45309;
-    --color-fwd: #7C3AED;
-    --color-taken: #C2410C;
-    --color-nottaken: #2563EB;
-    --color-changed: #0E7490;
+    --color-correct: #137333;
+    --color-wrong: #B91C1C;
+    --color-stall: #8A5A00;
+    --color-fwd: #6D28D9;
+    --color-taken: #B23C0A;
+    --color-nottaken: #1D4ED8;
+    --color-changed: #0B6A84;
+    --color-dim: #5B6B82;
+    --color-scrim: rgb(28 37 65 / 0.55);
+    --color-faint: #56657C;
+    --color-wire: #8494AA;
+    --color-heat-taken: #B23C0A;
+    --color-heat-nottaken: #1D4ED8;
     --syntax-opcode: #1C2541;
     --syntax-pseudo: #9A5B13;
     --syntax-register: #0E7490;
-    --syntax-number: #B45309;
+    --syntax-number: #A34B07;
     --syntax-label: #0B132B;
-    --syntax-label-ref: #1D7FA6;
-    --syntax-directive: #1D7FA6;
-    --syntax-comment: #6B7A90;
+    --syntax-label-ref: #166A8C;
+    --syntax-directive: #166A8C;
+    --syntax-comment: #5B6A80;
     --editor-gutter: #EEF2F8;
+    --elev-panel: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.05);
+    --elev-pop: 0 8px 20px -6px rgb(15 23 42 / 0.12), 0 2px 6px -2px rgb(15 23 42 / 0.08);
+    --elev-overlay: 0 20px 40px -12px rgb(15 23 42 / 0.18);
   }
   html,
   body,
