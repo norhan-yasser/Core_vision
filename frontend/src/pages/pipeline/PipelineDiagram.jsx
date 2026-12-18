@@ -1,5 +1,6 @@
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSim } from '../../store/simStore.js'
+import { ZOOM_STEPS } from '../../store/uiStore.js'
 import StageCell from '../../components/StageCell.jsx'
 import { TNBadge, ResultBadge } from '../../components/Badge.jsx'
 import { hex, cx } from '../../lib/format.js'
@@ -43,14 +44,14 @@ const Row = memo(function Row({ row, upto, currentCol, highlighted, cycleNos, on
         scope="row"
         className={cx(
           LABEL_W,
-          'sticky left-0 z-10 border-r border-moss/60 px-2 py-[3px] text-left font-mono text-[11px] font-normal',
+          'sticky left-0 z-10 border-r border-moss/60 px-2 py-[3px] text-left font-mono text-[12px] font-normal',
           highlighted ? 'bg-pine' : 'bg-deep',
         )}
       >
         <span className="flex items-center gap-1.5">
           <span className="w-5 shrink-0 text-right text-fog">{row.index}</span>
           <span className={cx('min-w-0 flex-1 truncate', row.flushedCol !== null ? 'text-wrong/80 line-through' : 'text-mint')}>{row.text}</span>
-          {row.occurrence > 1 && <span className="shrink-0 rounded bg-night px-1 text-[10px] text-sage">#{row.occurrence}</span>}
+          {row.occurrence > 1 && <span className="shrink-0 rounded bg-night px-1 text-[11px] text-sage">#{row.occurrence}</span>}
         </span>
       </th>
       {tds}
@@ -110,29 +111,23 @@ function RowTooltip({ hover, cycleNos }) {
   )
 }
 
-const MIN_ZOOM = 0.6
-
-export default function PipelineDiagram({ diagram, snapshots, currentCycle }) {
+export default function PipelineDiagram({ diagram, snapshots, currentCycle, zoomPref, onFitZoom }) {
   const highlightIndex = useSim((s) => s.highlightIndex)
   const setHighlight = useSim((s) => s.setHighlight)
   const seek = useSim((s) => s.seek)
   const [hover, setHover] = useState(null)
-  const [fit, setFit] = useState({ avail: 0, headH: 30, rowH: 30 })
+  const [fitZoom, setFitZoom] = useState(1)
   const boxRef = useRef(null)
   const wrapRef = useRef(null)
   const bandRef = useRef(null)
   const cornerRef = useRef(null)
   const theadRef = useRef(null)
-  const tbodyRef = useRef(null)
+  const tableRef = useRef(null)
 
   const cycleNos = useMemo(() => snapshots.map((s, k) => s?.cycle ?? k + 1), [snapshots])
   const cols = cycleNos.slice(0, currentCycle + 1)
-  const allRows = diagram.rows.filter((r) => r.firstCol <= currentCycle)
-
-  const capacity = Math.max(1, Math.floor((fit.avail / MIN_ZOOM - fit.headH) / fit.rowH))
-  const windowed = fit.avail > 0 && allRows.length > capacity
-  const rows = windowed ? allRows.slice(allRows.length - capacity) : allRows
-  const zoom = fit.avail > 0 ? Math.min(1, (fit.avail - 1) / (fit.headH + rows.length * fit.rowH)) : 1
+  const rows = diagram.rows.filter((r) => r.firstCol <= currentCycle)
+  const zoom = zoomPref === 'fit' ? fitZoom : zoomPref
 
   const onEnter = useCallback(
     (row, tr) => {
@@ -149,63 +144,83 @@ export default function PipelineDiagram({ diagram, snapshots, currentCycle }) {
 
   useLayoutEffect(() => {
     const box = boxRef.current
-    if (!box) return
+    const table = tableRef.current
+    if (!box || !table) return
     const measure = () => {
-      const head = theadRef.current?.getBoundingClientRect().height ?? 0
-      const body = tbodyRef.current
-      const count = body?.rows.length ?? 0
-      const headH = head ? head / zoom : 30
-      const rowH = count ? body.getBoundingClientRect().height / zoom / count : 30
-      const avail = box.clientHeight
-      setFit((f) =>
-        Math.abs(f.avail - avail) < 0.5 && Math.abs(f.headH - headH) < 0.5 && Math.abs(f.rowH - rowH) < 0.5 ? f : { avail, headH, rowH },
-      )
+      const rect = table.getBoundingClientRect()
+      const applied = Number(wrapRef.current?.style.zoom) || 1
+      const naturalW = rect.width / applied
+      const naturalH = rect.height / applied
+      const availW = box.offsetWidth - 2
+      const availH = box.offsetHeight - 2
+      if (!naturalW || !naturalH || availW <= 0 || availH <= 0) return
+      const next = Math.max(ZOOM_STEPS[0], Math.min(ZOOM_STEPS[ZOOM_STEPS.length - 1], (availW - 1) / naturalW, (availH - 1) / naturalH))
+      setFitZoom((z) => (Math.abs(z - next) < 0.005 ? z : next))
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(box)
+    ro.observe(table)
     return () => ro.disconnect()
-  }, [zoom, rows.length])
+  }, [])
+
+  useEffect(() => {
+    onFitZoom?.(fitZoom)
+  }, [fitZoom, onFitZoom])
 
   useLayoutEffect(() => {
     const box = boxRef.current
     const wrap = wrapRef.current
     if (!box || !wrap) return
-    const th = box.querySelector(`th[data-col="${currentCycle}"]`)
-    if (!th) return
-    const r = th.getBoundingClientRect()
-    const wrapRect = wrap.getBoundingClientRect()
-    if (bandRef.current) {
-      bandRef.current.style.left = `${(r.left - wrapRect.left) / zoom}px`
-      bandRef.current.style.width = `${r.width / zoom}px`
-      bandRef.current.style.opacity = '1'
-    }
     const boxRect = box.getBoundingClientRect()
-    const labelW = cornerRef.current?.getBoundingClientRect().width ?? 0
-    const left = r.left - boxRect.left + box.scrollLeft
-    const right = left + r.width
-    if (right > box.scrollLeft + box.clientWidth) box.scrollLeft = right - box.clientWidth + 32
-    else if (left - labelW < box.scrollLeft) box.scrollLeft = Math.max(0, left - labelW - 32)
-  }, [currentCycle, diagram, rows.length, zoom])
+    const th = box.querySelector(`th[data-col="${currentCycle}"]`)
+    if (th) {
+      const r = th.getBoundingClientRect()
+      const wrapRect = wrap.getBoundingClientRect()
+      if (bandRef.current) {
+        bandRef.current.style.left = `${(r.left - wrapRect.left) / zoom}px`
+        bandRef.current.style.width = `${r.width / zoom}px`
+        bandRef.current.style.opacity = '1'
+      }
+      const labelW = cornerRef.current?.getBoundingClientRect().width ?? 0
+      const left = r.left - boxRect.left + box.scrollLeft
+      const right = left + r.width
+      if (right > box.scrollLeft + box.clientWidth) box.scrollLeft = right - box.clientWidth + 32
+      else if (left - labelW < box.scrollLeft) box.scrollLeft = Math.max(0, left - labelW - 32)
+    }
+    const active = diagram.rows.filter((row) => row.firstCol <= currentCycle && row.cells[currentCycle])
+    const youngest = active[active.length - 1]
+    if (youngest) {
+      const tr = box.querySelector(`tr[data-row="${youngest.id}"]`)
+      if (tr) {
+        const r = tr.getBoundingClientRect()
+        const headH = theadRef.current?.getBoundingClientRect().height ?? 0
+        const top = r.top - boxRect.top + box.scrollTop
+        const bottom = top + r.height
+        if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight + 8
+        else if (top - headH < box.scrollTop) box.scrollTop = Math.max(0, top - headH - 8)
+      }
+    }
+  }, [currentCycle, diagram, zoom])
 
   return (
-    <div ref={boxRef} className="min-h-0 flex-1 overflow-x-auto overflow-y-hidden rounded-lg border border-moss/50 bg-deep" onMouseLeave={onLeave}>
+    <div ref={boxRef} className="min-h-0 flex-1 overflow-auto rounded-lg border border-moss/50 bg-deep" onMouseLeave={onLeave}>
       <div ref={wrapRef} className="relative inline-block align-top" style={{ zoom, minWidth: `${100 / zoom}%` }}>
         <div
           ref={bandRef}
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 border-x border-highlight/40 bg-highlight/[0.06] opacity-0 transition-[left] duration-200"
+          className="pointer-events-none absolute inset-y-0 z-0 border-x border-highlight/40 bg-highlight/[0.06] opacity-0 transition-[left] duration-200"
         />
-        <table className="border-separate border-spacing-0 text-xs">
+        <table ref={tableRef} className="border-separate border-spacing-0 text-xs">
           <caption className="sr-only">Pipeline diagram: one row per fetched instruction, one column per clock cycle</caption>
           <thead ref={theadRef}>
             <tr>
               <th
                 ref={cornerRef}
                 scope="col"
-                className={cx(LABEL_W, 'sticky left-0 z-30 border-b border-r border-moss/60 bg-deep px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-fog')}
+                className={cx(LABEL_W, 'sticky left-0 top-0 z-30 border-b border-r border-moss/60 bg-deep px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-fog')}
               >
-                {windowed ? `Last ${rows.length} of ${allRows.length} fetches` : 'Instruction · cycle →'}
+                Instruction · cycle →
               </th>
               {cols.map((no, c) => (
                 <th
@@ -213,7 +228,7 @@ export default function PipelineDiagram({ diagram, snapshots, currentCycle }) {
                   data-col={c}
                   scope="col"
                   className={cx(
-                    'w-12 min-w-12 border-b border-moss/60 p-0 font-mono text-[11px] font-semibold tabular',
+                    'sticky top-0 z-20 w-12 min-w-12 border-b border-moss/60 p-0 font-mono text-[12px] font-semibold tabular',
                     c === currentCycle ? 'bg-moss text-mint' : 'bg-deep text-fog',
                   )}
                 >
@@ -230,7 +245,7 @@ export default function PipelineDiagram({ diagram, snapshots, currentCycle }) {
               ))}
             </tr>
           </thead>
-          <tbody ref={tbodyRef}>
+          <tbody>
             {rows.map((row) => (
               <Row
                 key={row.id}

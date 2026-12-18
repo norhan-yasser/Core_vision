@@ -29,6 +29,10 @@ export function applyTheme(theme) {
 const initialTheme = read('cv.theme', 'dark') === 'light' ? 'light' : 'dark'
 applyTheme(initialTheme)
 
+export const ZOOM_STEPS = [1, 1.15, 1.3, 1.5, 1.75, 2]
+const savedZoom = read('cv.diagramZoom', 'fit')
+const initialZoom = ZOOM_STEPS.includes(savedZoom) ? savedZoom : 'fit'
+
 const wide = () => (typeof window === 'undefined' ? true : window.innerWidth >= 1280)
 
 /** Layout-only state (panels, drawers, display preferences). Never holds simulation data. */
@@ -39,6 +43,8 @@ export const useUI = create((set, get) => ({
   runChoice: read('cv.runChoice', 'pipeline'), // which Run the main button triggers
   registerBase: read('cv.registerBase', 'dec'), // 'dec' | 'hex'
   theme: initialTheme,
+  diagramZoom: initialZoom,
+  focusMode: false,
 
   toggleRightPanel: () => {
     write('cv.rightPanel', !get().rightPanelOpen)
@@ -59,6 +65,11 @@ export const useUI = create((set, get) => ({
     applyTheme(theme)
     set({ theme })
   },
+  setDiagramZoom: (zoom) => {
+    write('cv.diagramZoom', zoom)
+    set({ diagramZoom: zoom })
+  },
+  setFocusMode: (on) => set({ focusMode: Boolean(on) }),
   setRegisterBase: (base) => {
     write('cv.registerBase', base)
     set({ registerBase: base })

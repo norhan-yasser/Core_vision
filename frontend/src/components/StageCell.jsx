@@ -20,7 +20,7 @@ export default function StageCell({ stage, kind = 'normal', resolved = null, cur
     <span
       title={title}
       className={cx(
-        'relative inline-flex h-6 min-w-11 items-center justify-center gap-0.5 rounded-md px-1 font-mono text-[11px] font-semibold ring-1 ring-inset',
+        'relative inline-flex h-6 min-w-11 items-center justify-center gap-0.5 rounded-md px-1 font-mono text-[12px] font-semibold ring-1 ring-inset',
         KIND[kind] ?? KIND.normal,
         current && 'outline-2 outline-offset-1 outline-highlight',
         className,
