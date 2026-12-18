@@ -14,8 +14,7 @@ const PREV = { WB: 'MEM', MEM: 'EX', EX: 'ID', ID: 'IF' }
 
 /**
  * @returns {{
- *   rows: Array<{ id, index, text, pc, occurrence, firstCol, lastCol, prediction, actual, correct,
- *                 retiredCol, flushedCol, cells: Record<number, Cell> }>,
+ *   rows: Array<{ id, index, text, pc, occurrence, firstCol, lastCol, flushedCol, cells: Record<number, Cell> }>,
  * }}
  * Cell = { stage, kind: 'normal'|'stall'|'flush'|'fwd', resolved: true|false|null, fwd: { A, B } | null, held: boolean }
  */
@@ -35,10 +34,6 @@ export function buildDiagram(snapshots = [], instructions = []) {
       pc: pcOf.get(st.index) ?? null,
       occurrence: occurrences[st.index],
       firstCol: col,
-      prediction: st.prediction ? Boolean(st.prediction.taken) : null,
-      actual: null,
-      correct: null,
-      retiredCol: null,
       flushedCol: null,
       lastCol: col,
       cells: {},
@@ -83,7 +78,6 @@ export function buildDiagram(snapshots = [], instructions = []) {
       cur[stage] = id
 
       const row = rows[id]
-      if (row.prediction === null && st.prediction) row.prediction = Boolean(st.prediction.taken)
       const cell = { stage, kind: 'normal', resolved: null, fwd: null, held }
       if (st.valid === false) {
         cell.kind = 'flush'
@@ -101,12 +95,7 @@ export function buildDiagram(snapshots = [], instructions = []) {
         const br = snap.branchResolved
         if (br && (row.pc === null || br.pc === row.pc)) {
           cell.resolved = Boolean(br.correct)
-          row.actual = Boolean(br.actual)
-          row.correct = Boolean(br.correct)
-          if (row.prediction === null && br.predicted !== undefined) row.prediction = Boolean(br.predicted)
         }
-      } else if (stage === 'WB' && snap.retired === 1) {
-        row.retiredCol = col
       }
       row.cells[col] = cell
       row.lastCol = col

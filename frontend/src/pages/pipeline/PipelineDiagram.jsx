@@ -2,8 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { useSim } from '../../store/simStore.js'
 import { ZOOM_STEPS } from '../../store/uiStore.js'
 import StageCell from '../../components/StageCell.jsx'
-import { TNBadge, ResultBadge } from '../../components/Badge.jsx'
-import { hex, cx } from '../../lib/format.js'
+import { cx } from '../../lib/format.js'
 import { describeForwarding } from './buildDiagram.js'
 
 const LABEL_W = 'w-56 min-w-56 max-w-56'
@@ -39,7 +38,7 @@ const Row = memo(function Row({ row, upto, currentCol, highlighted, cycleNos, on
     )
   }
   return (
-    <tr data-row={row.id} onMouseEnter={(e) => onEnter(row, e.currentTarget)} className={cx('transition-colors duration-150', highlighted && 'bg-pine')}>
+    <tr data-row={row.id} onMouseEnter={() => onEnter(row)} className={cx('transition-colors duration-150', highlighted && 'bg-pine')}>
       <th
         scope="row"
         className={cx(
@@ -59,63 +58,10 @@ const Row = memo(function Row({ row, upto, currentCol, highlighted, cycleNos, on
   )
 })
 
-function RowTooltip({ hover, cycleNos }) {
-  if (!hover) return null
-  const { row, left, top } = hover
-  const resolved = row.correct !== null
-  return (
-    <div
-      role="tooltip"
-      style={{ left, top: Math.min(top, window.innerHeight - 190) }}
-      className="pointer-events-none fixed z-50 w-72 animate-fade-in rounded-lg border border-moss bg-night p-3 text-xs shadow-overlay"
-    >
-      <div className="font-mono text-sm text-mint">{row.text}</div>
-      <div className="mt-0.5 font-mono text-[11px] text-fog">
-        {row.pc !== null ? hex(row.pc) : '—'} · instruction #{row.index} · fetch {row.occurrence} in cycle {cycleNos[row.firstCol]}
-      </div>
-      <dl className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5">
-        {row.prediction !== null && (
-          <>
-            <dt className="text-fog">Prediction</dt>
-            <dd>
-              <TNBadge taken={row.prediction} long />
-            </dd>
-          </>
-        )}
-        {row.prediction !== null && (
-          <>
-            <dt className="text-fog">Actual</dt>
-            <dd className="flex items-center gap-1.5">
-              {resolved ? (
-                <>
-                  <TNBadge taken={row.actual} long /> <ResultBadge correct={row.correct} />
-                </>
-              ) : (
-                <span className="text-fog">not resolved {row.flushedCol !== null ? '(flushed)' : 'yet'}</span>
-              )}
-            </dd>
-          </>
-        )}
-        <dt className="text-fog">Outcome</dt>
-        <dd className="text-mint">
-          {row.retiredCol !== null ? (
-            `retired in cycle ${cycleNos[row.retiredCol]}`
-          ) : row.flushedCol !== null ? (
-            <span className="text-wrong">flushed in cycle {cycleNos[row.flushedCol]}</span>
-          ) : (
-            <span className="text-sage">in flight</span>
-          )}
-        </dd>
-      </dl>
-    </div>
-  )
-}
-
 export default function PipelineDiagram({ diagram, snapshots, currentCycle, zoomPref, onFitZoom }) {
   const highlightIndex = useSim((s) => s.highlightIndex)
   const setHighlight = useSim((s) => s.setHighlight)
   const seek = useSim((s) => s.seek)
-  const [hover, setHover] = useState(null)
   const [fitZoom, setFitZoom] = useState(1)
   const boxRef = useRef(null)
   const wrapRef = useRef(null)
@@ -129,18 +75,8 @@ export default function PipelineDiagram({ diagram, snapshots, currentCycle, zoom
   const rows = diagram.rows.filter((r) => r.firstCol <= currentCycle)
   const zoom = zoomPref === 'fit' ? fitZoom : zoomPref
 
-  const onEnter = useCallback(
-    (row, tr) => {
-      const label = tr.firstElementChild?.getBoundingClientRect()
-      if (label) setHover({ row, left: label.right + 8, top: label.top })
-      setHighlight(row.index)
-    },
-    [setHighlight],
-  )
-  const onLeave = () => {
-    setHover(null)
-    setHighlight(null)
-  }
+  const onEnter = useCallback((row) => setHighlight(row.index), [setHighlight])
+  const onLeave = () => setHighlight(null)
 
   useLayoutEffect(() => {
     const box = boxRef.current
@@ -260,7 +196,6 @@ export default function PipelineDiagram({ diagram, snapshots, currentCycle, zoom
           </tbody>
         </table>
       </div>
-      <RowTooltip hover={hover} cycleNos={cycleNos} />
     </div>
   )
 }
