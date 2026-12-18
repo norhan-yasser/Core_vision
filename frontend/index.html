@@ -7,6 +7,14 @@
     <meta name="theme-color" content="#0B132B" />
     <meta name="description" content="Educational MIPS 5-stage pipeline and branch prediction simulator." />
     <title>Core Vision — MIPS Pipeline & Branch Prediction</title>
+    <script>
+      try {
+        if (JSON.parse(localStorage.getItem('cv.theme')) === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F4F6FB')
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

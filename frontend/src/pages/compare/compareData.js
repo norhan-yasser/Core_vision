@@ -1,10 +1,5 @@
 import { PREDICTORS, PREDICTOR_COLORS, predictorLabel } from '../../lib/predictors.js'
 
-// Semantic colors from tailwind.config.js, needed as raw hex by Recharts.
-export const STALL_HEX = '#FBBF24'
-export const FLUSH_HEX = '#F87171'
-export const SURFACE_HEX = '#1C2541'
-
 /**
  * One row per predictor present in runResult (accuracy) and/or compareResult (cycles).
  * Missing values stay null — the UI prints "—".

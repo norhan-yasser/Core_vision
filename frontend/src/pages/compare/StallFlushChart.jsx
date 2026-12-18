@@ -1,9 +1,9 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
-import { axisProps, gridProps, tooltipProps, chart } from '../../lib/chartTheme.js'
-import { STALL_HEX, FLUSH_HEX, SURFACE_HEX } from './compareData.js'
+import { useChartTheme } from '../../lib/chartTheme.js'
 
 /** Stacked bars: stall cycles (amber) + flushed instructions (red), fewest lost slots first. */
 export default function StallFlushChart({ rows }) {
+  const { axisProps, gridProps, tooltipProps, chart } = useChartTheme()
   const data = rows
     .filter((r) => r.stalls !== null || r.flushed !== null)
     .map((r) => ({ ...r, stalls: r.stalls ?? 0, flushed: r.flushed ?? 0 }))
@@ -24,13 +24,13 @@ export default function StallFlushChart({ rows }) {
             iconSize={10}
             formatter={(value) => <span style={{ color: chart.text, fontSize: 11 }}>{value}</span>}
           />
-          <Bar dataKey="stalls" name="Stall cycles" stackId="lost" fill={STALL_HEX} stroke={SURFACE_HEX} strokeWidth={2} barSize={16} isAnimationActive={false} />
+          <Bar dataKey="stalls" name="Stall cycles" stackId="lost" fill={chart.stall} stroke={chart.surface} strokeWidth={2} barSize={16} isAnimationActive={false} />
           <Bar
             dataKey="flushed"
             name="Flushed instructions"
             stackId="lost"
-            fill={FLUSH_HEX}
-            stroke={SURFACE_HEX}
+            fill={chart.wrong}
+            stroke={chart.surface}
             strokeWidth={2}
             radius={[0, 4, 4, 0]}
             barSize={16}

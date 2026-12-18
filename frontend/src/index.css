@@ -3,9 +3,65 @@
 @import 'tailwindcss';
 @config '../tailwind.config.js';
 
+@theme static {
+  --color-night: #0B132B;
+  --color-deep: #1C2541;
+  --color-pine: #2B3B56;
+  --color-moss: #3A506B;
+  --color-sage: #5BC0DE;
+  --color-mint: #F4D6B0;
+  --color-fog: #8496B0;
+  --color-accent: #5BC0DE;
+  --color-highlight: #F4D6B0;
+  --color-correct: #4ADE80;
+  --color-wrong: #F87171;
+  --color-stall: #FBBF24;
+  --color-fwd: #A78BFA;
+  --color-taken: #D97706;
+  --color-nottaken: #60A5FA;
+  --color-changed: #22D3EE;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
+    --syntax-opcode: #F4D6B0;
+    --syntax-pseudo: #E8C79B;
+    --syntax-register: #9FD8EC;
+    --syntax-number: #E9B77C;
+    --syntax-label: #FBF1E3;
+    --syntax-label-ref: #C3E3F0;
+    --syntax-directive: #5BC0DE;
+    --syntax-comment: #8496B0;
+    --editor-gutter: #141C36;
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --color-night: #F4F6FB;
+    --color-deep: #FFFFFF;
+    --color-pine: #E8EDF5;
+    --color-moss: #C9D3E3;
+    --color-sage: #1D7FA6;
+    --color-mint: #0B132B;
+    --color-fog: #4B5B75;
+    --color-accent: #1D7FA6;
+    --color-highlight: #1C2541;
+    --color-correct: #15803D;
+    --color-wrong: #DC2626;
+    --color-stall: #B45309;
+    --color-fwd: #7C3AED;
+    --color-taken: #C2410C;
+    --color-nottaken: #2563EB;
+    --color-changed: #0E7490;
+    --syntax-opcode: #1C2541;
+    --syntax-pseudo: #9A5B13;
+    --syntax-register: #0E7490;
+    --syntax-number: #B45309;
+    --syntax-label: #0B132B;
+    --syntax-label-ref: #1D7FA6;
+    --syntax-directive: #1D7FA6;
+    --syntax-comment: #6B7A90;
+    --editor-gutter: #EEF2F8;
   }
   html,
   body,
@@ -20,7 +76,7 @@
     border-color: var(--color-moss);
   }
   ::selection {
-    background: rgb(91 192 222 / 0.35);
+    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
   }
   /* Thin themed scrollbars */
   * {
@@ -41,7 +97,7 @@
   .bg-stripes {
     background-image: repeating-linear-gradient(
       135deg,
-      rgb(58 80 107 / 0.55) 0 4px,
+      color-mix(in srgb, var(--color-moss) 55%, transparent) 0 4px,
       transparent 4px 8px
     );
   }

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { Check, X } from 'lucide-react'
-import { axisProps, gridProps, tooltipProps } from '../../lib/chartTheme.js'
+import { useChartTheme } from '../../lib/chartTheme.js'
 import { PREDICTOR_COLORS, predictorLabel } from '../../lib/predictors.js'
 import { cx, num } from '../../lib/format.js'
 
@@ -10,6 +10,7 @@ import { cx, num } from '../../lib/format.js'
  * history: [{ n, correct, predicted, actual }]; onJump(i) makes chips clickable (trace replay).
  */
 export default function BranchHistory({ history, predictor, onJump, currentPosition }) {
+  const { axisProps, gridProps, tooltipProps, chart } = useChartTheme()
   const data = useMemo(() => {
     const out = []
     for (let k = 0, ok = 0; k < history.length; k++) {
@@ -20,7 +21,7 @@ export default function BranchHistory({ history, predictor, onJump, currentPosit
   }, [history])
 
   if (!history.length) return <p className="text-sm text-fog">No branch has been resolved yet.</p>
-  const color = PREDICTOR_COLORS[predictor] ?? '#5BC0DE'
+  const color = PREDICTOR_COLORS[predictor] ?? chart.text
 
   return (
     <div className="space-y-4">

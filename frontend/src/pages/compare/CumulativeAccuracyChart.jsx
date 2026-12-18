@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
-import { axisProps, gridProps, tooltipProps, chart } from '../../lib/chartTheme.js'
+import { useChartTheme } from '../../lib/chartTheme.js'
 import { PREDICTOR_COLORS, predictorLabel } from '../../lib/predictors.js'
 
 /** Running accuracy after each branch, one line per predictor (from perBranch[].correct). */
 export default function CumulativeAccuracyChart({ runResult }) {
+  const { axisProps, gridProps, tooltipProps, chart } = useChartTheme()
   const results = useMemo(() => runResult?.results ?? [], [runResult])
   const data = useMemo(() => {
     const n = runResult?.trace?.length ?? 0

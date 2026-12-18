@@ -14,6 +14,8 @@ import {
   Gauge,
   Rows3,
   ListOrdered,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import { useSim, SPEED_MIN, SPEED_MAX, NO_ANIMATION_BELOW_MS } from '../store/simStore.js'
 import { selectIndex, selectTotal } from '../store/selectors.js'
@@ -150,6 +152,8 @@ export default function Toolbar() {
   const toggleRight = useUI((u) => u.toggleRightPanel)
   const rightOpen = useUI((u) => u.rightPanelOpen)
   const setConfigOpen = useUI((u) => u.setConfigOpen)
+  const theme = useUI((u) => u.theme)
+  const toggleTheme = useUI((u) => u.toggleTheme)
 
   const unit = s.mode === 'pipeline' ? 'cycle' : 'step'
   const noRun = !total ? 'Run a program first' : null
@@ -225,6 +229,14 @@ export default function Toolbar() {
       <SpeedControl />
 
       <div className="ml-auto flex items-center gap-1.5">
+        <Button
+          variant="ghost"
+          iconOnly
+          icon={theme === 'light' ? Moon : Sun}
+          onClick={toggleTheme}
+          tooltip={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          tooltipAlign="end"
+        />
         <Button icon={Settings} onClick={() => setConfigOpen(true)} tooltip="Predictor & pipeline configuration" tooltipAlign="end">
           <span className="hidden lg:inline">Config</span>
         </Button>
