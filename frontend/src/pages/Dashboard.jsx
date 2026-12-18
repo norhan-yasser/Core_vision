@@ -70,11 +70,10 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Where the cycles went and which branches ran." />
+      <PageHeader title="Dashboard" />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Panel
           title="Where did the cycles go?"
-          subtitle={pipelineResult ? 'Every clock cycle of the pipeline run, by what it was spent on' : 'Needs a Pipeline run'}
           icon={PieChart}
         >
           {pipelineResult ? (
@@ -94,7 +93,7 @@ export default function Dashboard() {
         </Panel>
         <Panel
           title="Branch trace"
-          subtitle={trace ? `${trace.source} · ${trace.rows.length} branch${trace.rows.length === 1 ? '' : 'es'} in execution order` : 'Every executed branch and its outcome'}
+          subtitle={trace ? `${trace.source} · ${trace.rows.length} branch${trace.rows.length === 1 ? '' : 'es'}` : undefined}
           icon={GitBranch}
         >
           {trace ? (

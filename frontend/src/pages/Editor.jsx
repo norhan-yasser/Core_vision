@@ -119,7 +119,7 @@ function SampleInfo() {
   const sample = findSample(samples, source)
   if (!sample) return null
   return (
-    <Panel title={sample.name} subtitle="Sample program" icon={BookOpen}>
+    <Panel title={sample.name} icon={BookOpen}>
       <p className="text-sm text-sage">{sample.description}</p>
     </Panel>
   )
@@ -133,7 +133,7 @@ export default function Editor() {
 
   return (
     <>
-      <PageHeader title="Editor" description="Write MIPS assembly or start from a sample. Compile checks the code and shows the real instructions it assembles to.">
+      <PageHeader title="Editor">
         <SamplePicker />
       </PageHeader>
 

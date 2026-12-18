@@ -17,9 +17,9 @@ import CompareTable from './compare/CompareTable.jsx'
 
 const EMPTY = []
 
-function ChartPanel({ title, subtitle, icon, children, missing }) {
+function ChartPanel({ title, icon, children, missing }) {
   return (
-    <Panel title={title} subtitle={subtitle} icon={icon}>
+    <Panel title={title} icon={icon}>
       {children ?? <p className="py-6 text-center text-sm text-fog">{missing}</p>}
     </Panel>
   )
@@ -128,7 +128,6 @@ export default function Compare() {
     <>
       <PageHeader
         title="Compare"
-        description="Every predictor on the same program: accuracy on the branch trace and real cycles on the pipeline."
         actions={<Legend items={['correct', 'wrong', 'taken', 'nottaken', 'stall', { label: 'Flushed', swatch: 'bg-wrong' }]} />}
       />
       <Controls />
@@ -156,25 +155,25 @@ export default function Compare() {
           )}
 
           <div className="grid gap-4 xl:grid-cols-2">
-            <ChartPanel title="Accuracy" subtitle="% of branches predicted correctly · higher is better" icon={Target} missing={noBranches ? 'No branches in this program, so accuracy is undefined.' : 'Needs the /api/run result.'}>
+            <ChartPanel title="Accuracy" icon={Target} missing={noBranches ? 'No branches in this program, so accuracy is undefined.' : 'Needs the /api/run result.'}>
               {has('accuracy') ? <RankedBarChart rows={rows} dataKey="accuracy" better="high" domain={[0, 100]} format={(v) => `${num(v)}%`} name="Accuracy" /> : null}
             </ChartPanel>
-            <ChartPanel title="CPI" subtitle="Cycles per instruction · lower is better" icon={Gauge} missing="Needs the /api/pipeline/compare result.">
+            <ChartPanel title="CPI" icon={Gauge} missing="Needs the /api/pipeline/compare result.">
               {has('CPI') ? <RankedBarChart rows={rows} dataKey="CPI" better="low" format={(v) => num(v)} name="CPI" /> : null}
             </ChartPanel>
-            <ChartPanel title="Total cycles" subtitle="Lower is better" icon={Timer} missing="Needs the /api/pipeline/compare result.">
+            <ChartPanel title="Total cycles" icon={Timer} missing="Needs the /api/pipeline/compare result.">
               {has('cycles') ? <RankedBarChart rows={rows} dataKey="cycles" better="low" format={(v) => num(v, 0)} name="Cycles" /> : null}
             </ChartPanel>
-            <ChartPanel title="Stall vs flush" subtitle="Lost slots: stall cycles + flushed wrong-path instructions" icon={Layers} missing="Needs the /api/pipeline/compare result.">
+            <ChartPanel title="Stall vs flush" icon={Layers} missing="Needs the /api/pipeline/compare result.">
               {has('stalls') || has('flushed') ? <StallFlushChart rows={rows} /> : null}
             </ChartPanel>
           </div>
 
-          <Panel title="Miss heatmap" subtitle="Where each predictor fails: one column per dynamic branch, in execution order" icon={Grid3x3}>
+          <Panel title="Miss heatmap" icon={Grid3x3}>
             {s.runResult ? <MissHeatmap runResult={s.runResult} /> : <p className="py-4 text-center text-sm text-fog">Needs the /api/run result.</p>}
           </Panel>
 
-          <Panel title="All numbers" subtitle="Sorted by total cycles (or accuracy when cycles are missing)" icon={Table2}>
+          <Panel title="All numbers" icon={Table2}>
             <CompareTable rows={rows} cycleWinner={s.compareResult?.winner ?? null} accuracyWinner={noBranches ? null : s.runResult?.winner ?? null} />
           </Panel>
         </div>

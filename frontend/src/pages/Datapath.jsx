@@ -33,7 +33,7 @@ export default function Datapath() {
   if (!result?.snapshots?.length || !snapshot) {
     return (
       <>
-        <PageHeader title="Datapath" description="The pipelined MIPS datapath with the paths used in the current cycle lit." />
+        <PageHeader title="Datapath" />
         <NeedsPipeline what="the datapath" />
       </>
     )
@@ -43,7 +43,6 @@ export default function Datapath() {
     <FitPage>
       <PageHeader
         title="Datapath"
-        description="Lit wires are the ones the current cycle uses. Dashed violet wires are the forwarding paths."
         actions={
           <span className="rounded-lg bg-deep px-3 py-1.5 font-mono text-xs text-sage ring-1 ring-inset ring-moss">
             Cycle <span className="text-mint">{snapshot.cycle}</span> / {result.snapshots.length}

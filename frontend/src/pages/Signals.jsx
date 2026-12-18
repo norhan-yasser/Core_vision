@@ -112,7 +112,7 @@ export default function Signals() {
   if (!result?.snapshots?.length || !snap) {
     return (
       <>
-        <PageHeader title="Control signals" description="Control signals of the instruction in each stage, cycle by cycle." />
+        <PageHeader title="Control signals" />
         <NeedsPipeline what="the control signals" />
       </>
     )
@@ -124,7 +124,6 @@ export default function Signals() {
     <FitPage>
       <PageHeader
         title="Control signals"
-        description="Each column is a stage and the instruction in it. Hover a signal name to see what it means."
         actions={
           <span className="rounded-lg bg-deep px-3 py-1.5 font-mono text-xs text-sage ring-1 ring-inset ring-moss">
             Cycle <span className="text-mint">{snap.cycle}</span> / {result.snapshots.length}

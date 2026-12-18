@@ -60,13 +60,11 @@ export default function Memory() {
           </table>
         </div>
       )}
-      <div className="px-3 py-2">
-        {mode === 'trace' ? (
-          <p className="text-[11px] text-fog">Showing initial .data values. Reads and writes are tracked in Pipeline mode.</p>
-        ) : (
+      {mode !== 'trace' && (
+        <div className="px-3 py-2">
           <Legend items={['read', 'write']} />
-        )}
-      </div>
+        </div>
+      )}
     </section>
   )
 }

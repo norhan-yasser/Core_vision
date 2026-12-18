@@ -18,7 +18,6 @@ export default function Execution() {
   useModeForPage('trace')
   const runResult = useSim((s) => s.runResult)
   const currentStep = useSim((s) => s.currentStep)
-  const mode = useSim((s) => s.mode)
   const seek = useSim((s) => s.seek)
   const runTrace = useSim((s) => s.runTrace)
   const busy = useSim((s) => s.busy)
@@ -57,7 +56,7 @@ export default function Execution() {
     const err = status === 'error' && lastError
     return (
       <>
-        <PageHeader title="Execution & branch trace" description="Step through the program one executed instruction at a time and see every branch outcome it records." />
+        <PageHeader title="Execution & branch trace" />
         <Panel>
           <EmptyState
             icon={ListOrdered}
@@ -85,14 +84,13 @@ export default function Execution() {
 
   return (
     <>
-      <PageHeader title="Execution & branch trace" description="Trace mode: the program runs once; every branch outcome is recorded in order and later replayed by each predictor.">
+      <PageHeader title="Execution & branch trace">
         <Legend items={['taken', 'nottaken', 'changed', 'current', { label: 'Not reached yet', swatch: 'bg-sage/25' }]} />
       </PageHeader>
 
       <Panel
         className="mb-4"
         title="What happened"
-        subtitle={mode === 'trace' ? 'Use the toolbar (or ← →) to step; drag to scrub' : 'Switching the toolbar to Trace mode…'}
         actions={
           <span className="font-mono text-sm text-mint tabular">
             Step {total ? currentStep + 1 : 0} <span className="text-fog">/ {total}</span>
@@ -127,7 +125,7 @@ export default function Execution() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          <Panel title="Program" subtitle="Current instruction outlined · hover links to the editor" icon={Code2} flush>
+          <Panel title="Program" icon={Code2} flush>
             <div ref={listRef} className="max-h-[26rem] overflow-y-auto p-2">
               <ProgramListing instructions={instructions} currentIndex={step?.index ?? null} />
             </div>
@@ -137,7 +135,7 @@ export default function Execution() {
         <div className="flex min-w-0 flex-col gap-4">
           <Panel
             title="Branch trace"
-            subtitle={`${trace.length} branch${trace.length === 1 ? '' : 'es'} executed · actual outcomes`}
+            subtitle={`${trace.length} branch${trace.length === 1 ? '' : 'es'} executed`}
             icon={GitBranch}
             flush
           >

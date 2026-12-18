@@ -13,7 +13,6 @@ import HexValue from '../components/HexValue.jsx'
 import {
   predictorLabel,
   usePredictorColors,
-  PREDICTOR_DESCRIPTIONS,
   STATIC_RULES,
   counterBitsFor,
   counterLongLabel,
@@ -60,7 +59,6 @@ function StaticRule({ predictor, branch, predicted }) {
           <TNBadge taken={predicted} long />
         </p>
       )}
-      <p className="text-xs text-fog">No table and no learning: the prediction never changes with history.</p>
     </div>
   )
 }
@@ -156,7 +154,6 @@ export default function Predictor() {
   const header = (
     <PageHeader
       title="Predictor"
-      description="Watch the predictor's tables and state machine change, branch by branch."
       actions={
         <Segmented
           ariaLabel="Data source"
@@ -323,7 +320,7 @@ export default function Predictor() {
 
           <Panel
             title={staticPred ? 'Rule' : fsmBits === 2 ? '2-bit state machine' : `${fsmBits}-bit counter state machine`}
-            subtitle={staticPred ? predictorLabel(predictor) : fsmCaption ? `${fsmCaption}${fsmCurrent !== null ? ` · ${counterLongLabel(fsmCurrent, fsmBits)}` : ''}` : PREDICTOR_DESCRIPTIONS[predictor]}
+            subtitle={staticPred ? predictorLabel(predictor) : fsmCaption ? `${fsmCaption}${fsmCurrent !== null ? ` · ${counterLongLabel(fsmCurrent, fsmBits)}` : ''}` : undefined}
           >
             {staticPred ? (
               <StaticRule predictor={predictor} branch={v.branch} predicted={v.predicted} />
@@ -354,7 +351,7 @@ export default function Predictor() {
           )}
 
           {predictor === 'tournament' && !staticPred && (
-            <Panel className="xl:col-span-2" title="Tournament tables" subtitle="A selector entry, picked by the global history, decides whether to trust the local or the global predictor.">
+            <Panel className="xl:col-span-2" title="Tournament tables">
               <TournamentView
                 state={state}
                 prevState={prevState}
@@ -368,7 +365,7 @@ export default function Predictor() {
           )}
 
           {(predictor === 'gshare' || predictor === 'tournament') && state && (
-            <Panel className="xl:col-span-2" title="Global history" subtitle="Newest outcome enters on the right (1 = Taken).">
+            <Panel className="xl:col-span-2" title="Global history">
               <div className="grid gap-6 lg:grid-cols-2">
                 <GhrView ghr={state.ghr} bits={historyBits} label="GHR after this step" />
                 {predictor === 'gshare' && (
@@ -386,7 +383,7 @@ export default function Predictor() {
             </Panel>
           )}
 
-          <Panel className="xl:col-span-2" title="History" subtitle={view === 'trace' ? 'Click a branch to jump to it.' : 'Branches resolved up to this cycle.'}>
+          <Panel className="xl:col-span-2" title="History">
             <BranchHistory
               history={v.history}
               predictor={predictor}

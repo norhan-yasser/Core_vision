@@ -26,7 +26,7 @@ export default function Pipeline() {
   if (!result || !snapshots?.length) {
     return (
       <>
-        <PageHeader title="Pipeline" description="The 5-stage pipeline (IF, ID, EX, MEM, WB), cycle by cycle." />
+        <PageHeader title="Pipeline" />
         <NeedsPipeline what="the pipeline" />
       </>
     )
@@ -38,7 +38,6 @@ export default function Pipeline() {
     <FitPage>
       <PageHeader
         title="Pipeline"
-        description="One instruction enters per cycle. Hover a row to trace one instruction, click a cycle number to jump."
         actions={
           <span className="rounded-lg bg-deep px-3 py-1.5 font-mono text-xs text-sage ring-1 ring-inset ring-moss">
             Cycle <span className="text-mint">{snapshot?.cycle ?? '—'}</span> / {snapshots.length} · {predictorLabel(predictorType)}
