@@ -1,28 +1,22 @@
 import { useId } from 'react'
 import { cx } from '../../lib/format.js'
 
-/*
- * Simplified MIPS 5-stage pipelined datapath (viewBox 1240 × 610).
- * Every "lit" flag comes from datapathState() — this file only draws.
- *
- * Regions:  IF 0–250 | IF/ID 250 | ID 266–520 | ID/EX 520 | EX 536–830 | EX/MEM 830 | MEM 846–1030 | MEM/WB 1030 | WB 1046–1240
- */
-
-const LATCH_Y = 150
-const LATCH_H = 380
+const TOP = 84
+const BOTTOM = 500
 const LATCHES = [
-  { key: 'IFID', name: 'IF/ID', x: 250, feeds: 'ID' },
-  { key: 'IDEX', name: 'ID/EX', x: 520, feeds: 'EX' },
-  { key: 'EXMEM', name: 'EX/MEM', x: 830, feeds: 'MEM' },
-  { key: 'MEMWB', name: 'MEM/WB', x: 1030, feeds: 'WB' },
+  { key: 'IFID', name: 'IF/ID', x: 238, feeds: 'ID' },
+  { key: 'IDEX', name: 'ID/EX', x: 490, feeds: 'EX' },
+  { key: 'EXMEM', name: 'EX/MEM', x: 796, feeds: 'MEM' },
+  { key: 'MEMWB', name: 'MEM/WB', x: 1012, feeds: 'WB' },
 ]
-const REGIONS = [
-  { stage: 'IF', x: 125 },
-  { stage: 'ID', x: 393 },
-  { stage: 'EX', x: 683 },
-  { stage: 'MEM', x: 938 },
-  { stage: 'WB', x: 1143 },
+const COLUMNS = [
+  { stage: 'IF', x0: 0, x1: 238 },
+  { stage: 'ID', x0: 254, x1: 490 },
+  { stage: 'EX', x0: 506, x1: 796 },
+  { stage: 'MEM', x0: 812, x1: 1012 },
+  { stage: 'WB', x0: 1028, x1: 1200 },
 ]
+const FWD_SRC = { EX_MEM: 'EX/MEM', MEM_WB: 'MEM/WB' }
 
 const STROKE = {
   dim: 'stroke-wire',
@@ -44,8 +38,15 @@ const MARKER_FILL = {
   read: 'fill-nottaken',
   write: 'fill-taken',
 }
+const SHAPE = {
+  dim: 'fill-deep stroke-wire',
+  lit: 'fill-pine stroke-sage',
+  read: 'fill-nottaken/15 stroke-nottaken',
+  write: 'fill-taken/15 stroke-taken',
+  stall: 'fill-stall/15 stroke-stall',
+}
 
-const clip = (text, n = 22) => (!text ? '' : text.length > n ? `${text.slice(0, n - 1)}…` : text)
+const clip = (text, n) => (!text ? '' : text.length > n ? `${text.slice(0, n - 1)}…` : text)
 
 function Wire({ d, tone = 'dim', dashed = false, animate = false, arrow = true, ids }) {
   const strong = tone !== 'dim' && tone !== 'fwdDim'
@@ -53,31 +54,41 @@ function Wire({ d, tone = 'dim', dashed = false, animate = false, arrow = true, 
     <path
       d={d}
       fill="none"
-      strokeWidth={strong ? 2.5 : 1.5}
+      strokeWidth={strong ? 3 : 1.5}
       strokeLinejoin="round"
-      strokeDasharray={dashed ? '5 3' : undefined}
+      strokeDasharray={dashed ? '6 4' : undefined}
       markerEnd={arrow ? `url(#${ids}-${tone})` : undefined}
       className={cx(STROKE[tone], 'transition-colors duration-200', animate && 'animate-dash')}
     />
   )
 }
 
+function Label({ x, y, lit, size = 15, anchor = 'middle', children }) {
+  return (
+    <text x={x} y={y} textAnchor={anchor} className={cx('font-semibold', lit ? 'fill-mint' : 'fill-fog')} style={{ fontSize: size }}>
+      {children}
+    </text>
+  )
+}
+
+function Port({ x, y, anchor = 'start', children }) {
+  return (
+    <text x={x} y={y} textAnchor={anchor} className="fill-fog font-mono" style={{ fontSize: 11 }}>
+      {children}
+    </text>
+  )
+}
+
 function Box({ x, y, w, h, label, sub, tone = 'dim', rx = 8, subClass }) {
-  const cls = {
-    dim: 'fill-deep stroke-wire',
-    lit: 'fill-pine stroke-sage',
-    read: 'fill-nottaken/15 stroke-nottaken',
-    write: 'fill-taken/15 stroke-taken',
-    stall: 'fill-stall/10 stroke-stall',
-  }[tone]
+  const lit = tone !== 'dim'
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={rx} strokeWidth={tone === 'dim' ? 1.5 : 2} className={cx(cls, 'transition-colors duration-200')} />
-      <text x={x + w / 2} y={y + h / 2 + (sub ? -4 : 4)} textAnchor="middle" className={cx('text-[13px] font-semibold', tone === 'dim' ? 'fill-fog' : 'fill-mint')}>
+      <rect x={x} y={y} width={w} height={h} rx={rx} strokeWidth={lit ? 2.5 : 1.5} className={cx(SHAPE[tone], 'transition-colors duration-200')} />
+      <Label x={x + w / 2} y={y + h / 2 + (sub ? -3 : 5)} lit={lit}>
         {label}
-      </text>
+      </Label>
       {sub && (
-        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" className={cx('font-mono text-[12px]', subClass ?? 'fill-sage')}>
+        <text x={x + w / 2} y={y + h / 2 + 16} textAnchor="middle" className={cx('font-mono', subClass ?? 'fill-fog')} style={{ fontSize: 12 }}>
           {sub}
         </text>
       )}
@@ -85,200 +96,213 @@ function Box({ x, y, w, h, label, sub, tone = 'dim', rx = 8, subClass }) {
   )
 }
 
-function Mux({ points, label, lit, labelX, labelY }) {
+function Oval({ cx: x, cy: y, rx, ry, label, lit, size = 14 }) {
   return (
     <g>
-      <polygon points={points} strokeWidth={lit ? 2 : 1.5} className={cx(lit ? 'fill-pine stroke-sage' : 'fill-deep stroke-wire', 'transition-colors duration-200')} />
-      {label && (
-        <text x={labelX} y={labelY} textAnchor="middle" className={cx('font-mono text-[10px] font-bold', lit ? 'fill-mint' : 'fill-fog')}>
-          {label}
-        </text>
-      )}
+      <ellipse cx={x} cy={y} rx={rx} ry={ry} strokeWidth={lit ? 2.5 : 1.5} className={cx(lit ? SHAPE.lit : SHAPE.dim, 'transition-colors duration-200')} />
+      <Label x={x} y={y + 5} lit={lit} size={size}>
+        {label}
+      </Label>
     </g>
   )
 }
 
+function Mux({ points, lit }) {
+  return <polygon points={points} strokeWidth={lit ? 2.5 : 1.5} className={cx(lit ? SHAPE.lit : SHAPE.dim, 'transition-colors duration-200')} />
+}
+
 function Tag({ x, y, text, tone }) {
-  const w = text.length * 8 + 14
-  const cls = { stall: 'fill-stall stroke-stall', wrong: 'fill-wrong stroke-wrong', correct: 'fill-correct stroke-correct' }[tone]
+  const w = text.length * 8.5 + 16
+  const cls = { stall: 'fill-stall', wrong: 'fill-wrong', correct: 'fill-correct' }[tone]
   return (
     <g className="animate-fade-in">
-      <rect x={x - w / 2} y={y} width={w} height={18} rx={5} className={cls} />
-      <text x={x} y={y + 13} textAnchor="middle" className="fill-night font-mono text-[11px] font-bold">
+      <rect x={x - w / 2} y={y} width={w} height={20} rx={5} className={cls} />
+      <text x={x} y={y + 14} textAnchor="middle" className="fill-night font-mono font-bold" style={{ fontSize: 12 }}>
         {text}
       </text>
     </g>
   )
 }
 
-/**
- * @param {object} props
- * @param {object} props.snapshot   current snapshot (for stage texts)
- * @param {object} props.s          datapathState(snapshot)
- */
-export default function DatapathSvg({ snapshot, s }) {
+function StageHeader({ col, st, live, stalled }) {
+  const w = col.x1 - col.x0 - 12
+  const chars = Math.floor((w - 20) / 7.8)
+  const flushed = st && st.valid === false
+  const frame = !st ? 'fill-none stroke-wire' : flushed ? 'fill-wrong/10 stroke-wrong' : stalled ? 'fill-stall/15 stroke-stall' : live ? 'fill-pine stroke-sage' : 'fill-none stroke-wire'
+  const text = !st ? 'fill-fog italic' : flushed ? 'fill-wrong line-through' : 'fill-mint'
+  return (
+    <g>
+      <rect
+        x={col.x0 + 6}
+        y={8}
+        width={w}
+        height={54}
+        rx={10}
+        strokeWidth={live || stalled || flushed ? 2 : 1.5}
+        strokeDasharray={!st ? '5 4' : undefined}
+        className={cx(frame, 'transition-colors duration-200')}
+      />
+      <text x={col.x0 + 6 + w / 2} y={30} textAnchor="middle" className={cx('font-mono font-bold tracking-widest', live ? 'fill-sage' : 'fill-dim')} style={{ fontSize: 14 }}>
+        {col.stage}
+        {stalled ? ' · STALL' : flushed ? ' · FLUSHED' : ''}
+      </text>
+      <text x={col.x0 + 6 + w / 2} y={51} textAnchor="middle" className={cx('font-mono', text)} style={{ fontSize: 13 }}>
+        {!st ? 'bubble' : clip(st.text, chars)}
+      </text>
+    </g>
+  )
+}
+
+export default function DatapathSvg({ snapshot, s, className }) {
   const ids = useId().replace(/:/g, '')
   const stages = snapshot?.stages ?? {}
   const flushed = Boolean(s.flush)
   const T = (on, tone = 'lit') => (on ? tone : 'dim')
-
-  // Forwarding wires: trunk lit when either operand uses that source.
+  const F = (on) => (on ? 'fwd' : 'fwdDim')
   const exmemA = s.fwdA === 'EX_MEM'
   const exmemB = s.fwdB === 'EX_MEM'
   const memwbA = s.fwdA === 'MEM_WB'
   const memwbB = s.fwdB === 'MEM_WB'
-  const F = (on) => (on ? 'fwd' : 'fwdDim')
-
-  const stageText = (stage) => {
-    const st = stages[stage]
-    if (!st) return { text: 'bubble', cls: 'fill-fog italic' }
-    if (st.valid === false) return { text: clip(st.text), cls: 'fill-wrong line-through' }
-    return { text: clip(st.text), cls: 'fill-mint' }
-  }
+  const memTone = s.memRead ? 'read' : s.memWrite ? 'write' : 'dim'
 
   return (
-    <svg viewBox="0 0 1240 610" className="h-auto w-full min-w-[900px] font-sans" role="img" aria-label={`Pipelined datapath in cycle ${snapshot?.cycle ?? '—'}`}>
+    <svg
+      viewBox="0 0 1200 560"
+      preserveAspectRatio="xMidYMid meet"
+      className={cx('font-sans', className)}
+      role="img"
+      aria-label={`Pipelined datapath in cycle ${snapshot?.cycle ?? '—'}`}
+    >
       <defs>
         {Object.entries(MARKER_FILL).map(([tone, cls]) => (
-          <marker key={tone} id={`${ids}-${tone}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <marker key={tone} id={`${ids}-${tone}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M0,0 L8,4 L0,8 z" className={cls} />
           </marker>
         ))}
       </defs>
 
-      {/* stage captions */}
-      {REGIONS.map((r) => (
-        <text key={r.stage} x={r.x} y={22} textAnchor="middle" className={cx('font-mono text-[14px] font-bold tracking-widest', s[r.stage] ? 'fill-sage' : 'fill-dim')}>
-          {r.stage}
-        </text>
+      {COLUMNS.map((col) => (
+        <rect
+          key={col.stage}
+          x={col.x0}
+          y={70}
+          width={col.x1 - col.x0}
+          height={482}
+          rx={6}
+          className={cx('transition-colors duration-200', s[col.stage] ? 'fill-pine/40' : 'fill-transparent')}
+        />
+      ))}
+      {COLUMNS.map((col) => (
+        <StageHeader key={col.stage} col={col} st={stages[col.stage]} live={s[col.stage]} stalled={s.stall && (col.stage === 'IF' || col.stage === 'ID')} />
       ))}
 
-      {/* instruction labels: IF above the instruction memory, then the instruction held in each pipeline register */}
-      {(() => {
-        const t = stageText('IF')
-        return (
-          <text x={110} y={132} textAnchor="middle" className={cx('font-mono text-[12px]', t.cls)}>
-            {t.text}
-          </text>
-        )
-      })()}
-      {LATCHES.map((l) => {
-        const t = stageText(l.feeds)
-        return (
-          <text key={l.key} x={l.x + 8} y={132} textAnchor="middle" className={cx('font-mono text-[12px]', t.cls)}>
-            {t.text}
-          </text>
-        )
-      })}
+      <Wire ids={ids} d="M44 300 H56" tone={T(s.IF)} />
+      <Wire ids={ids} d="M104 300 H130" tone={T(s.IF)} />
+      <Wire ids={ids} d="M116 300 V177 H130" tone={T(s.IF)} />
+      <Wire ids={ids} d="M178 177 H192 V146 H16 V280 H28" tone={T(s.IF)} />
+      <Wire ids={ids} d="M230 300 H238" tone={T(s.IF)} />
+      <Wire ids={ids} d="M80 325 V400" tone={T(s.predict)} />
+      <Wire ids={ids} d="M36 431 H22 V320 H28" tone={T(s.predict)} />
+      <Wire ids={ids} d="M716 230 V76 H8 V300 H28" tone={s.redirect ? 'wrong' : 'dim'} animate={s.redirect} dashed={!s.redirect} />
 
-      {/* ── wires (drawn first, under the boxes) ── */}
-      {/* IF */}
-      <Wire ids={ids} d="M30 325 H48" tone={T(s.IF)} />
-      <Wire ids={ids} d="M92 325 H110" tone={T(s.IF)} />
-      <Wire ids={ids} d="M100 325 V195 H110" tone={T(s.IF)} />
-      <Wire ids={ids} d="M150 195 H160 V172 H6 V305 H14" tone={T(s.IF)} />
-      <Wire ids={ids} d="M200 310 H250" tone={T(s.IF)} />
-      <Wire ids={ids} d="M70 350 V440" tone={T(s.predict)} />
-      <Wire ids={ids} d="M40 470 H10 V345 H14" tone={T(s.predict)} />
-      {/* ID */}
-      <Wire ids={ids} d="M266 290 H330" tone={T(s.ID)} />
-      <Wire ids={ids} d="M266 330 H330" tone={T(s.idRt)} />
-      <Wire ids={ids} d="M266 215 H341" tone={T(s.ID)} />
-      <Wire ids={ids} d="M445 215 H520" tone={T(s.ID)} />
-      <Wire ids={ids} d="M455 282 H520" tone={T(s.ID)} />
-      <Wire ids={ids} d="M455 362 H520" tone={T(s.idRt)} />
-      <Wire ids={ids} d="M266 460 H354" tone={T(s.idImm)} />
-      <Wire ids={ids} d="M430 460 H520" tone={T(s.idImm)} />
-      {/* EX */}
-      <Wire ids={ids} d="M536 282 H596" tone={T(s.exRs && !s.fwdA)} />
-      <Wire ids={ids} d="M536 362 H596" tone={T(s.exRt && !s.fwdB)} />
-      <Wire ids={ids} d="M614 300 H650 V295 H690" tone={T(s.exRs)} />
-      <Wire ids={ids} d="M614 380 H640" tone={T(s.exRt)} />
-      <Wire ids={ids} d="M536 460 H632 V430 H640" tone={T(s.exImm)} />
-      <Wire ids={ids} d="M656 405 H672 V395 H690" tone={T(s.EX)} />
-      <Wire ids={ids} d="M770 340 H830" tone={T(s.EX)} />
-      <Wire ids={ids} d="M622 380 V490 H830" tone={T(s.exStore)} />
-      <Wire ids={ids} d="M536 215 H830" tone={T(s.EX)} />
-      {/* MEM */}
-      <Wire ids={ids} d="M846 340 H880" tone={s.memRead ? 'read' : s.memWrite ? 'write' : 'dim'} />
-      <Wire ids={ids} d="M860 340 V450 H1030" tone={T(s.memBypass)} />
-      <Wire ids={ids} d="M846 490 H932 V420" tone={s.memWrite ? 'write' : 'dim'} />
-      <Wire ids={ids} d="M985 340 H1030" tone={s.memRead ? 'read' : 'dim'} />
-      <Wire ids={ids} d="M846 215 H1030" tone={T(s.MEM)} />
-      <Wire ids={ids} d="M910 215 V300" tone={s.memRead ? 'read' : s.memWrite ? 'write' : 'dim'} />
-      {/* WB */}
-      <Wire ids={ids} d="M1046 340 H1090" tone={T(s.wbFromMem)} />
-      <Wire ids={ids} d="M1046 450 H1090" tone={T(s.WB && !s.wbFromMem)} />
-      <Wire ids={ids} d="M1108 395 H1150 V586 H440 V400" tone={T(s.wbWrite)} />
-      {/* forwarding (dashed violet, lit only when used) */}
-      <Wire ids={ids} d="M866 450 V548 H564" tone={F(exmemA || exmemB)} dashed animate={exmemA || exmemB} arrow={false} />
-      <Wire ids={ids} d="M564 548 H556 V300 H596" tone={F(exmemA)} dashed animate={exmemA} />
-      <Wire ids={ids} d="M564 548 V380 H596" tone={F(exmemB)} dashed animate={exmemB} />
-      <Wire ids={ids} d="M1150 566 H580" tone={F(memwbA || memwbB)} dashed animate={memwbA || memwbB} arrow={false} />
-      <Wire ids={ids} d="M580 566 H572 V318 H596" tone={F(memwbA)} dashed animate={memwbA} />
-      <Wire ids={ids} d="M580 566 V398 H596" tone={F(memwbB)} dashed animate={memwbB} />
-      {/* hazard unit → PC & IF/ID write enable */}
-      <Wire ids={ids} d="M290 158 V144 H70 V300" tone={T(s.stall, 'stall')} />
-      <Wire ids={ids} d="M290 172 H266" tone={T(s.stall, 'stall')} />
-      {/* branch resolved in EX → PC redirect */}
-      <Wire ids={ids} d="M730 282 V92 H22 V290" tone={s.redirect ? 'wrong' : 'dim'} animate={s.redirect} dashed={!s.redirect} />
+      <Wire ids={ids} d="M300 92 V82 H80 V275" tone={T(s.stall, 'stall')} />
+      <Wire ids={ids} d="M284 118 H254" tone={T(s.stall, 'stall')} />
+      <Wire ids={ids} d="M254 170 H314" tone={T(s.ID)} />
+      <Wire ids={ids} d="M430 170 H490" tone={T(s.ID)} />
+      <Wire ids={ids} d="M254 270 H300" tone={T(s.ID)} />
+      <Wire ids={ids} d="M254 340 H300" tone={T(s.idRt)} />
+      <Wire ids={ids} d="M434 270 H490" tone={T(s.ID)} />
+      <Wire ids={ids} d="M434 340 H490" tone={T(s.idRt)} />
+      <Wire ids={ids} d="M254 450 H314" tone={T(s.idImm)} />
+      <Wire ids={ids} d="M406 450 H490" tone={T(s.idImm)} />
 
-      {/* ── boxes ── */}
-      <Mux points="14,290 30,300 30,350 14,360" lit={s.IF} />
-      <Box x={48} y={300} w={44} h={50} label="PC" tone={s.stall ? 'stall' : T(s.IF)} rx={6} />
-      <Box x={110} y={180} w={40} h={30} label="+4" tone={T(s.IF)} rx={6} />
-      <Box x={110} y={270} w={90} h={110} label="Instr" sub="memory" tone={T(s.IF)} />
+      <Wire ids={ids} d="M506 170 H796" tone={T(s.EX)} />
+      <Wire ids={ids} d="M506 255 H560" tone={T(s.exRs && !s.fwdA)} />
+      <Wire ids={ids} d="M506 335 H560" tone={T(s.exRt && !s.fwdB)} />
+      <Wire ids={ids} d="M578 270 H664" tone={T(s.exRs || Boolean(s.fwdA))} />
+      <Wire ids={ids} d="M578 350 H612" tone={T(s.exRt || Boolean(s.fwdB))} />
+      <Wire ids={ids} d="M506 450 H598 V390 H612" tone={T(s.exImm)} />
+      <Wire ids={ids} d="M628 370 H664" tone={T(s.EX)} />
+      <Wire ids={ids} d="M744 320 H796" tone={T(s.EX)} />
+      <Wire ids={ids} d="M592 350 V485 H796" tone={T(s.exStore)} />
+
+      <Wire ids={ids} d="M812 170 H1012" tone={T(s.MEM)} />
+      <Wire ids={ids} d="M812 320 H864" tone={memTone} />
+      <Wire ids={ids} d="M836 320 V440 H1012" tone={T(s.memBypass)} />
+      <Wire ids={ids} d="M812 485 H920 V390" tone={s.memWrite ? 'write' : 'dim'} />
+      <Wire ids={ids} d="M976 320 H1012" tone={s.memRead ? 'read' : 'dim'} />
+
+      <Wire ids={ids} d="M1028 320 H1072" tone={T(s.wbFromMem)} />
+      <Wire ids={ids} d="M1028 440 H1072" tone={T(s.WB && !s.wbFromMem)} />
+      <Wire ids={ids} d="M1090 382 H1160 V545 H420 V378" tone={T(s.wbWrite)} />
+
+      <Wire ids={ids} d="M824 320 V512 H540" tone={F(exmemA || exmemB)} dashed animate={exmemA || exmemB} arrow={false} />
+      <Wire ids={ids} d="M540 512 V270 H560" tone={F(exmemA)} dashed animate={exmemA} />
+      <Wire ids={ids} d="M548 512 V350 H560" tone={F(exmemB)} dashed animate={exmemB} />
+      <Wire ids={ids} d="M1130 382 V530 H524" tone={F(memwbA || memwbB)} dashed animate={memwbA || memwbB} arrow={false} />
+      <Wire ids={ids} d="M524 530 V285 H560" tone={F(memwbA)} dashed animate={memwbA} />
+      <Wire ids={ids} d="M532 530 V365 H560" tone={F(memwbB)} dashed animate={memwbB} />
+
+      <Mux points="28,265 44,275 44,325 28,335" lit={s.IF} />
+      <Box x={56} y={275} w={48} h={50} label="PC" tone={s.stall ? 'stall' : T(s.IF)} rx={6} />
+      <Box x={130} y={160} w={48} h={34} label="+4" tone={T(s.IF)} rx={6} />
+      <Box x={130} y={245} w={100} h={110} label="Instruction" sub="memory" tone={T(s.IF)} />
       <Box
-        x={40}
-        y={440}
-        w={160}
-        h={56}
+        x={36}
+        y={400}
+        w={190}
+        h={62}
         label="Branch predictor"
-        sub={s.predict ? `predict ${s.predictTaken ? 'T' : 'NT'}` : undefined}
-        subClass={s.predictTaken ? 'fill-taken' : 'fill-nottaken'}
+        sub={s.predict ? `predict ${s.predictTaken ? 'T' : 'NT'}` : 'idle'}
+        subClass={s.predict ? (s.predictTaken ? 'fill-taken' : 'fill-nottaken') : 'fill-fog'}
         tone={T(s.predict)}
       />
 
-      <Box x={290} y={150} w={120} h={32} label="Hazard unit" tone={s.stall ? 'stall' : 'dim'} rx={6} />
-      <g>
-        <ellipse cx={393} cy={215} rx={52} ry={22} strokeWidth={s.ID ? 2 : 1.5} className={cx(s.ID ? 'fill-pine stroke-sage' : 'fill-deep stroke-wire', 'transition-colors duration-200')} />
-        <text x={393} y={220} textAnchor="middle" className={cx('text-[13px] font-semibold', s.ID ? 'fill-mint' : 'fill-fog')}>
-          Control
-        </text>
-      </g>
-      <Box x={330} y={260} w={125} h={140} label="Registers" sub={s.wbWrite ? `write ${s.written.join(', ')}` : undefined} subClass="fill-changed" tone={T(s.ID || s.wbWrite)} />
-      <g>
-        <ellipse cx={392} cy={460} rx={38} ry={18} strokeWidth={s.idImm ? 2 : 1.5} className={cx(s.idImm ? 'fill-pine stroke-sage' : 'fill-deep stroke-wire', 'transition-colors duration-200')} />
-        <text x={392} y={464} textAnchor="middle" className={cx('text-[11px] font-semibold', s.idImm ? 'fill-mint' : 'fill-fog')}>
-          Sign-ext
-        </text>
-      </g>
-
-      <Mux points="596,270 614,280 614,320 596,330" label="A" labelX={605} labelY={304} lit={s.exRs || Boolean(s.fwdA)} />
-      <Mux points="596,350 614,360 614,400 596,410" label="B" labelX={605} labelY={384} lit={s.exRt || Boolean(s.fwdB)} />
-      <Mux points="640,365 656,375 656,435 640,445" lit={s.EX} />
-      <polygon
-        points="690,262 770,302 770,378 690,418 690,355 706,340 690,325"
-        strokeWidth={s.EX ? 2 : 1.5}
-        className={cx(s.EX ? 'fill-pine stroke-sage' : 'fill-deep stroke-wire', 'transition-colors duration-200')}
+      <Box x={284} y={92} w={136} h={34} label="Hazard unit" tone={s.stall ? 'stall' : 'dim'} rx={6} />
+      <Oval cx={372} cy={170} rx={58} ry={22} label="Control" lit={s.ID} />
+      <Box
+        x={300}
+        y={228}
+        w={134}
+        h={150}
+        label="Registers"
+        sub={s.wbWrite ? `write ${s.written.join(', ')}` : undefined}
+        subClass="fill-changed"
+        tone={T(s.ID || s.wbWrite)}
       />
-      <text x={738} y={345} textAnchor="middle" className={cx('text-[14px] font-bold', s.EX ? 'fill-mint' : 'fill-fog')}>
+      <Port x={306} y={274}>rs</Port>
+      <Port x={306} y={344}>rt</Port>
+      <Port x={428} y={274} anchor="end">A</Port>
+      <Port x={428} y={344} anchor="end">B</Port>
+      <Oval cx={360} cy={450} rx={46} ry={18} label="Sign-ext" lit={s.idImm} size={13} />
+
+      <Mux points="560,240 578,250 578,290 560,300" lit={s.exRs || Boolean(s.fwdA)} />
+      <Mux points="560,320 578,330 578,370 560,380" lit={s.exRt || Boolean(s.fwdB)} />
+      <Mux points="612,335 628,345 628,395 612,405" lit={s.EX} />
+      <polygon
+        points="664,230 744,270 744,370 664,410 664,335 680,320 664,305"
+        strokeWidth={s.EX ? 2.5 : 1.5}
+        className={cx(s.EX ? SHAPE.lit : SHAPE.dim, 'transition-colors duration-200')}
+      />
+      <Label x={712} y={326} lit={s.EX} size={17}>
         ALU
-      </text>
+      </Label>
 
       <Box
-        x={880}
-        y={300}
-        w={105}
-        h={120}
+        x={864}
+        y={265}
+        w={112}
+        h={125}
         label="Data"
         sub={s.memAccess ? `${s.memAccess.type} ${s.memAccess.value}` : 'memory'}
         subClass={s.memRead ? 'fill-nottaken' : s.memWrite ? 'fill-taken' : 'fill-fog'}
         tone={s.memRead ? 'read' : s.memWrite ? 'write' : T(s.MEM)}
       />
-      <Mux points="1090,320 1108,332 1108,458 1090,470" lit={s.WB} />
+      <Port x={838} y={312} anchor="middle">addr</Port>
+      <Port x={994} y={312} anchor="middle">rdata</Port>
+      <Port x={920} y={384} anchor="middle">wdata</Port>
+      <Mux points="1072,300 1090,312 1090,452 1072,464" lit={s.WB} />
 
-      {/* pipeline registers */}
       {LATCHES.map((l) => {
         const active = s[l.feeds]
         const grey = flushed && (l.key === 'IFID' || l.key === 'IDEX')
@@ -286,20 +310,21 @@ export default function DatapathSvg({ snapshot, s }) {
           <g key={l.key} className={cx('transition-opacity duration-200', grey && 'opacity-40')}>
             <rect
               x={l.x}
-              y={LATCH_Y}
+              y={TOP}
               width={16}
-              height={LATCH_H}
+              height={BOTTOM - TOP}
               rx={3}
               strokeWidth={active ? 2 : 1.5}
-              className={cx(grey ? 'fill-wire stroke-fog' : active ? 'fill-wire stroke-sage' : 'fill-pine stroke-wire', 'transition-colors duration-200')}
+              className={cx(active ? 'fill-pine stroke-sage' : 'fill-deep stroke-wire', 'transition-colors duration-200')}
             />
             <text
               x={l.x + 8}
-              y={LATCH_Y + LATCH_H / 2}
+              y={(TOP + BOTTOM) / 2}
               textAnchor="middle"
               dominantBaseline="central"
-              transform={`rotate(-90 ${l.x + 8} ${LATCH_Y + LATCH_H / 2})`}
-              className={cx('font-mono text-[11px] font-bold tracking-widest', active ? 'fill-mint' : 'fill-fog')}
+              transform={`rotate(-90 ${l.x + 8} ${(TOP + BOTTOM) / 2})`}
+              className={cx('font-mono font-bold tracking-widest', active ? 'fill-mint' : 'fill-fog')}
+              style={{ fontSize: 12 }}
             >
               {l.name}
             </text>
@@ -307,22 +332,18 @@ export default function DatapathSvg({ snapshot, s }) {
         )
       })}
 
-      {/* status tags */}
-      {s.stall && <Tag x={70} y={278} text="STALL" tone="stall" />}
-      {s.stall && <Tag x={258} y={470} text="STALL" tone="stall" />}
-      {flushed && <Tag x={258} y={500} text="FLUSH" tone="wrong" />}
-      {flushed && <Tag x={528} y={500} text="FLUSH" tone="wrong" />}
-      {s.resolved && (
-        <Tag x={730} y={238} text={s.resolved.correct ? '✓ CORRECT' : '✗ MISPREDICT'} tone={s.resolved.correct ? 'correct' : 'wrong'} />
-      )}
+      {s.stall && <Tag x={80} y={248} text="STALL" tone="stall" />}
+      {flushed && <Tag x={246} y={462} text="FLUSH" tone="wrong" />}
+      {flushed && <Tag x={498} y={462} text="FLUSH" tone="wrong" />}
+      {s.resolved && <Tag x={704} y={420} text={s.resolved.correct ? '✓ CORRECT' : '✗ MISPREDICT'} tone={s.resolved.correct ? 'correct' : 'wrong'} />}
       {s.fwdA && (
-        <text x={556} y={262} textAnchor="middle" className="fill-fwd font-mono text-[11px] font-bold">
-          A⇠{s.fwdA === 'EX_MEM' ? 'EX/MEM' : 'MEM/WB'}
+        <text x={569} y={232} textAnchor="middle" className="fill-fwd font-mono font-bold" style={{ fontSize: 12 }}>
+          A ⇠ {FWD_SRC[s.fwdA] ?? s.fwdA}
         </text>
       )}
       {s.fwdB && (
-        <text x={605} y={345} textAnchor="middle" className="fill-fwd font-mono text-[11px] font-bold">
-          B⇠{s.fwdB === 'EX_MEM' ? 'EX/MEM' : 'MEM/WB'}
+        <text x={569} y={398} textAnchor="middle" className="fill-fwd font-mono font-bold" style={{ fontSize: 12 }}>
+          B ⇠ {FWD_SRC[s.fwdB] ?? s.fwdB}
         </text>
       )}
     </svg>

@@ -16,14 +16,12 @@ const PREV = { WB: 'MEM', MEM: 'EX', EX: 'ID', ID: 'IF' }
  * @returns {{
  *   rows: Array<{ id, index, text, pc, occurrence, firstCol, lastCol, prediction, actual, correct,
  *                 retiredCol, flushedCol, cells: Record<number, Cell> }>,
- *   rowsByCol: Array<Record<string, number>>,   // per column: stage → row id
  * }}
  * Cell = { stage, kind: 'normal'|'stall'|'flush'|'fwd', resolved: true|false|null, fwd: { A, B } | null, held: boolean }
  */
 export function buildDiagram(snapshots = [], instructions = []) {
   const pcOf = new Map((instructions ?? []).map((i) => [i.index, i.pc]))
   const rows = []
-  const rowsByCol = []
   const occurrences = {}
   let prev = {}
   let prevStall = false
@@ -113,12 +111,11 @@ export function buildDiagram(snapshots = [], instructions = []) {
       row.cells[col] = cell
       row.lastCol = col
     }
-    rowsByCol.push(cur)
     prev = cur
     prevStall = Boolean(snap?.stall)
   })
 
-  return { rows, rowsByCol }
+  return { rows }
 }
 
 /** Short operand description for a forwarding cell tooltip. */
