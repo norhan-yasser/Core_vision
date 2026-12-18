@@ -9,7 +9,6 @@
 import { create } from 'zustand'
 import * as api from '../api/client.js'
 import { toast } from './toastStore.js'
-import { useHistory } from './historyStore.js'
 import { PREDICTORS, initialStateBits } from '../lib/predictors.js'
 
 export const DEFAULT_CONFIG = {
@@ -56,13 +55,6 @@ const apiConfig = (c) => ({
   forwarding: c.forwarding,
   branchResolution: c.branchResolution,
 })
-
-const normalize = (src = '') =>
-  src
-    .split('\n')
-    .map((l) => l.replace(/#.*/, '').trim().replace(/\s+/g, ' '))
-    .filter(Boolean)
-    .join('\n')
 
 export const useSim = create((set, get) => ({
   // ── state ──
@@ -138,7 +130,6 @@ export const useSim = create((set, get) => ({
     try {
       const res = await api.run({ source, predictors: config.predictors, config: apiConfig(config) })
       set({ runResult: res, mode: 'trace', currentStep: 0, currentBranch: 0, busy: null, errors: [], lastError: null, status: 'paused' })
-      get()._save('trace')
       get().play()
       return true
     } catch (e) {
@@ -158,7 +149,6 @@ export const useSim = create((set, get) => ({
       if (res.check && res.check.matchesReference === false) {
         toast.warning('Pipeline result does not match the reference execution (check.matchesReference = false).')
       }
-      get()._save('pipeline')
       get().play()
       return true
     } catch (e) {
@@ -189,7 +179,6 @@ export const useSim = create((set, get) => ({
         lastError: null,
         status: mode === 'trace' ? 'paused' : get().status,
       })
-      get()._save('compare')
       return true
     } catch (e) {
       get()._fail(e)
@@ -293,25 +282,6 @@ export const useSim = create((set, get) => ({
     set({ currentBranch: n ? clamp(i, 0, n - 1) : 0 })
   },
 
-  // ── history ──
-  loadHistoryEntry: async (entry) => {
-    stopTimer()
-    const config = { ...DEFAULT_CONFIG, ...entry.config }
-    config.initialState = Math.min(config.initialState, 2 ** initialStateBits(config) - 1)
-    set({
-      source: entry.source,
-      config,
-      ...EMPTY_RESULTS,
-      compileResult: null,
-      compiledSource: null,
-      errors: [],
-      status: 'idle',
-    })
-    if (entry.mode === 'trace') return get().runTrace()
-    if (entry.mode === 'compare') return get().comparePipeline()
-    return get().runPipeline()
-  },
-
   // ── internals ──
   _tick: () => {
     const s = get()
@@ -347,37 +317,6 @@ export const useSim = create((set, get) => ({
       ...(code === 'COMPILE_ERROR' ? { ...EMPTY_RESULTS, compileResult: null, compiledSource: null } : {}),
     })
     toast.error(message)
-  },
-
-  _sampleName: () => {
-    const n = normalize(get().source)
-    return get().samples.find((x) => normalize(x.source) === n)?.name ?? null
-  },
-
-  _save: (mode) => {
-    const s = get()
-    const base = { mode, source: s.source, sampleName: get()._sampleName(), config: { ...s.config } }
-    let metrics = null
-    if (mode === 'pipeline' && s.pipelineResult?.metrics) {
-      metrics = { predictor: s.config.predictor, ...s.pipelineResult.metrics }
-    } else if (mode === 'trace' && s.runResult) {
-      metrics = {
-        instructions: s.runResult.execution?.instructionsExecuted ?? null,
-        branches: s.runResult.trace?.length ?? null,
-        results: (s.runResult.results ?? []).map(({ predictor, accuracy, correct, incorrect }) => ({ predictor, accuracy, correct, incorrect })),
-        winner: s.runResult.winner ?? null,
-      }
-    } else if (mode === 'compare' && s.compareResult) {
-      metrics = {
-        results: (s.compareResult.results ?? []).map((r) => ({
-          predictor: r.predictor,
-          ...r.metrics,
-          accuracy: s.runResult?.results?.find((x) => x.predictor === r.predictor)?.accuracy ?? r.metrics?.accuracy ?? null,
-        })),
-        winner: s.compareResult.winner ?? null,
-      }
-    }
-    if (metrics) useHistory.getState().add({ ...base, metrics })
   },
 }))
 

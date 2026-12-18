@@ -28,7 +28,6 @@ The full frontend ↔ API flow, with every request and response model, is in [`d
 - **One API client:** `src/api/client.js` (`samples`, `compile`, `run`, `pipeline`, `comparePipeline`). Every function returns the `ok: true` body or throws an `ApiError { code, message, details }`.
 - **One store:** `src/store/simStore.js` (Zustand). The server returns every snapshot and step at once. **Play, Pause, Back, Step cycle, Step instruction, Reset and Speed are client-side**: they only move `currentCycle` (pipeline mode) or `currentStep` (trace mode). Derived values such as the current snapshot live in `src/store/selectors.js`.
 - **Changing any config value clears the results.**
-- **History** is kept in `localStorage` as source, config and metrics, never snapshots. You can export it to JSON and import it back.
 - **Golden rule:** every number, color and highlight comes from API data. When a value is missing the UI shows "—" or an empty state.
 
 Keyboard shortcuts: `Space` play/pause · `←` back · `→` step · `Shift+→` step instruction · `Ctrl/⌘+Enter` run.
@@ -38,11 +37,11 @@ Keyboard shortcuts: `Space` play/pause · `←` back · `→` step · `Shift+→
 ```
 src/
 ├── api/        client.js, errors.js
-├── store/      simStore.js, selectors.js, historyStore.js, toastStore.js, uiStore.js
+├── store/      simStore.js, selectors.js, toastStore.js, uiStore.js
 ├── lib/        format.js, mips.js, predictors.js, chartTheme.js
 ├── components/ Panel, StatCard, Badge, StageCell, Legend, EmptyState, Toast, HexValue, Button, Tooltip, Segmented, PageHeader, ProgramListing
 ├── layout/     AppShell, Toolbar, Sidebar, StatusBar, ConfigDrawer, RightPanel (Registers, Memory)
-└── pages/      Dashboard, Editor, Execution, Predictor, Pipeline, Datapath, Signals, Compare, History (+ page sub-folders)
+└── pages/      Editor, Dashboard, Execution, Predictor, Pipeline, Datapath, Signals, Compare (+ page sub-folders)
 ```
 
 ## Design tokens

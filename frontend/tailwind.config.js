@@ -52,12 +52,18 @@ export default {
         dash: {
           to: { strokeDashoffset: '-16' },
         },
+        'nav-pop': {
+          '0%': { transform: 'scale(0.8)' },
+          '60%': { transform: 'scale(1.15)' },
+          '100%': { transform: 'scale(1)' },
+        },
       },
       animation: {
         glow: 'glow 800ms ease-out',
         'fade-in': 'fade-in 200ms ease-out',
         'slide-in': 'slide-in 250ms ease-out',
         dash: 'dash 600ms linear infinite',
+        'nav-pop': 'nav-pop 300ms ease-out',
       },
     },
   },
