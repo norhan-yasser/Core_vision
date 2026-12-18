@@ -1,10 +1,10 @@
-import { PREDICTORS, PREDICTOR_COLORS, predictorLabel } from '../../lib/predictors.js'
+import { PREDICTORS, predictorLabel } from '../../lib/predictors.js'
 
 /**
  * One row per predictor present in runResult (accuracy) and/or compareResult (cycles).
  * Missing values stay null — the UI prints "—".
  */
-export function buildRows(runResult, compareResult) {
+export function buildRows(runResult, compareResult, colors) {
   const run = runResult?.results ?? []
   const cmp = compareResult?.results ?? []
   const names = PREDICTORS.filter((p) => run.some((r) => r.predictor === p) || cmp.some((c) => c.predictor === p))
@@ -17,7 +17,7 @@ export function buildRows(runResult, compareResult) {
     return {
       predictor: p,
       label: predictorLabel(p),
-      color: PREDICTOR_COLORS[p] ?? '#5BC0DE',
+      color: colors[p] ?? null,
       accuracy: r && judged > 0 ? r.accuracy : null,
       correct: r?.correct ?? null,
       incorrect: r?.incorrect ?? null,

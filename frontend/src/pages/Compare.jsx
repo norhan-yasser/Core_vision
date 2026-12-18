@@ -7,7 +7,7 @@ import Panel from '../components/Panel.jsx'
 import Legend from '../components/Legend.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import Button from '../components/Button.jsx'
-import { PREDICTORS, PREDICTOR_COLORS, predictorLabel } from '../lib/predictors.js'
+import { PREDICTORS, usePredictorColors, predictorLabel } from '../lib/predictors.js'
 import { num, cx } from '../lib/format.js'
 import { buildRows, summarySentence } from './compare/compareData.js'
 import RankedBarChart from './compare/RankedBarChart.jsx'
@@ -26,6 +26,7 @@ function ChartPanel({ title, subtitle, icon, children, missing }) {
 }
 
 function Controls() {
+  const PREDICTOR_COLORS = usePredictorColors()
   const s = useSim(
     useShallow((st) => ({
       source: st.source,
@@ -105,6 +106,7 @@ function Controls() {
 }
 
 export default function Compare() {
+  const colors = usePredictorColors()
   const s = useSim(
     useShallow((st) => ({
       runResult: st.runResult,
@@ -116,7 +118,7 @@ export default function Compare() {
       comparePipeline: st.comparePipeline,
     })),
   )
-  const rows = useMemo(() => buildRows(s.runResult, s.compareResult), [s.runResult, s.compareResult])
+  const rows = useMemo(() => buildRows(s.runResult, s.compareResult, colors), [s.runResult, s.compareResult, colors])
   const sentence = useMemo(() => summarySentence(rows, s.compareResult, s.runResult, s.configured), [rows, s.compareResult, s.runResult, s.configured])
   const hasAny = Boolean(s.runResult || s.compareResult)
   const noBranches = s.runResult && !(s.runResult.trace?.length > 0)

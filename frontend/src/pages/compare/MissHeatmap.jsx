@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
-import { PREDICTOR_COLORS, predictorLabel } from '../../lib/predictors.js'
+import { usePredictorColors, predictorLabel } from '../../lib/predictors.js'
 import { hex, cx } from '../../lib/format.js'
 
 /**
@@ -8,6 +8,7 @@ import { hex, cx } from '../../lib/format.js'
  * Top row = actual outcome (T orange / NT blue); cells ✓ green / ✗ red. Hover → tooltip.
  */
 export default function MissHeatmap({ runResult }) {
+  const PREDICTOR_COLORS = usePredictorColors()
   const [hover, setHover] = useState(null)
   const wrap = useRef(null)
   const trace = runResult?.trace ?? []

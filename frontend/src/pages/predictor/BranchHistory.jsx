@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { Check, X } from 'lucide-react'
 import { useChartTheme } from '../../lib/chartTheme.js'
-import { PREDICTOR_COLORS, predictorLabel } from '../../lib/predictors.js'
+import { usePredictorColors, predictorLabel } from '../../lib/predictors.js'
 import { cx, num } from '../../lib/format.js'
 
 /**
@@ -11,6 +11,7 @@ import { cx, num } from '../../lib/format.js'
  */
 export default function BranchHistory({ history, predictor, onJump, currentPosition }) {
   const { axisProps, gridProps, tooltipProps, chart } = useChartTheme()
+  const PREDICTOR_COLORS = usePredictorColors()
   const data = useMemo(() => {
     const out = []
     for (let k = 0, ok = 0; k < history.length; k++) {

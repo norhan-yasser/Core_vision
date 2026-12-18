@@ -40,7 +40,7 @@ export default function CompareTable({ rows, cycleWinner, accuracyWinner }) {
               <tr key={r.predictor} className={cx('border-b border-moss/30', (winCycles || winAcc) && 'bg-moss/30')}>
                 <td className="py-2 pr-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="size-2 shrink-0 rounded-full" style={{ background: r.color }} aria-hidden />
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: r.color ?? 'var(--color-accent)' }} aria-hidden />
                     <span className="text-mint">{r.label}</span>
                     {winCycles && (
                       <Badge tone="solid" mono={false}>

@@ -12,7 +12,7 @@ import Badge, { TNBadge, ResultBadge } from '../components/Badge.jsx'
 import HexValue from '../components/HexValue.jsx'
 import {
   predictorLabel,
-  PREDICTOR_COLORS,
+  usePredictorColors,
   PREDICTOR_DESCRIPTIONS,
   STATIC_RULES,
   counterBitsFor,
@@ -116,6 +116,7 @@ function CurrentBranchCard({ v, view }) {
 }
 
 export default function Predictor() {
+  const PREDICTOR_COLORS = usePredictorColors()
   const s = useSim(
     useShallow((st) => ({
       mode: st.mode,

@@ -5,7 +5,7 @@ import { useUI } from '../store/uiStore.js'
 import {
   PREDICTORS,
   predictorLabel,
-  PREDICTOR_COLORS,
+  usePredictorColors,
   TABLE_PREDICTORS,
   COUNTER_PREDICTORS,
   HISTORY_PREDICTORS,
@@ -33,6 +33,7 @@ const selectCls =
   'h-8 w-full rounded-lg bg-pine px-2.5 text-sm text-mint ring-1 ring-inset ring-moss focus:outline-none focus:ring-2 focus:ring-sage'
 
 export default function ConfigDrawer() {
+  const PREDICTOR_COLORS = usePredictorColors()
   const open = useUI((s) => s.configOpen)
   const setOpen = useUI((s) => s.setConfigOpen)
   const config = useSim((s) => s.config)

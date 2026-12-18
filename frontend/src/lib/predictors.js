@@ -1,6 +1,8 @@
 // Predictor metadata: names, colors, which config fields apply, and how to label counter states.
 // These describe the algorithms; actual predictor STATE always comes from the API data.
 
+import { useUI } from '../store/uiStore.js'
+
 export const PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt', 'oneBit', 'twoBit', 'gshare', 'tournament']
 
 export const PREDICTOR_LABELS = {
@@ -28,6 +30,20 @@ export const PREDICTOR_COLORS = {
   twoBit: '#e24d8b',
   gshare: '#0aac23',
   tournament: '#9887ef',
+}
+
+export const PREDICTOR_COLORS_LIGHT = {
+  alwaysTaken: '#D55817',
+  alwaysNotTaken: '#1B7EEB',
+  btfnt: '#009074',
+  oneBit: '#AA7304',
+  twoBit: '#E03F82',
+  gshare: '#09931E',
+  tournament: '#7F6AEB',
+}
+
+export function usePredictorColors() {
+  return useUI((u) => (u.theme === 'light' ? PREDICTOR_COLORS_LIGHT : PREDICTOR_COLORS))
 }
 
 export const STATIC_PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt']

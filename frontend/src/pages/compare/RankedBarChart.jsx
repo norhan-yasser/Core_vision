@@ -21,7 +21,7 @@ export default function RankedBarChart({ rows, dataKey, better = 'high', format 
           <Tooltip {...tooltipProps} formatter={(v) => [format(v), name]} />
           <Bar dataKey={dataKey} name={name} radius={[0, 4, 4, 0]} barSize={14} isAnimationActive={false}>
             {data.map((d) => (
-              <Cell key={d.predictor} fill={d.color} />
+              <Cell key={d.predictor} fill={d.color ?? chart.text} />
             ))}
             <LabelList dataKey={dataKey} position="right" formatter={format} fill={chart.textStrong} fontSize={11} fontFamily="JetBrains Mono Variable, monospace" />
           </Bar>
