@@ -2,7 +2,6 @@ import { useShallow } from 'zustand/react/shallow'
 import { useSim } from '../store/simStore.js'
 import { selectSnapshot, selectTotal, selectIndex } from '../store/selectors.js'
 import { predictorLabel } from '../lib/predictors.js'
-import { API_URL } from '../api/client.js'
 import { cx } from '../lib/format.js'
 
 const STATUS = {
@@ -69,8 +68,6 @@ export default function StatusBar() {
         <span>
           <kbd className="font-mono text-sage">Space</kbd> play · <kbd className="font-mono text-sage">← →</kbd> step · <kbd className="font-mono text-sage">⇧→</kbd> instr
         </span>
-        <Sep />
-        <span className="font-mono">{API_URL || 'same origin'}</span>
       </span>
     </footer>
   )

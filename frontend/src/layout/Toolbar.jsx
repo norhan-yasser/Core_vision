@@ -96,7 +96,7 @@ function RunButton() {
               <o.icon className="mt-0.5 size-4 text-sage" aria-hidden />
               <span>
                 <span className="block text-sm font-medium text-mint">
-                  {o.label} <span className="font-mono text-[11px] text-fog">POST /api/{key === 'trace' ? 'run' : 'pipeline'}</span>
+                  {o.label}
                 </span>
                 <span className="block text-xs text-fog">{o.desc}</span>
               </span>
@@ -177,7 +177,7 @@ export default function Toolbar() {
           onClick={() => s.compile()}
           loading={s.busy === 'compile'}
           disabled={s.busy ? 'Working…' : !s.source.trim() ? 'The editor is empty' : false}
-          tooltip="Check the code and assemble it (POST /api/compile)"
+          tooltip="Check the code and assemble it"
         >
           Compile
         </Button>

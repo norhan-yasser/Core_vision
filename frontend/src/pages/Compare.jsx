@@ -96,7 +96,6 @@ function Controls() {
           onClick={s.comparePipeline}
           loading={s.busy === 'compare'}
           disabled={s.busy ? 'Working…' : !s.source.trim() ? 'The editor is empty: pick a sample or write a program' : false}
-          tooltip="Runs POST /api/run (accuracy) and POST /api/pipeline/compare (cycles)"
         >
           Compare
         </Button>
@@ -136,7 +135,7 @@ export default function Compare() {
         <Panel>
           <EmptyState
             icon={s.status === 'error' ? AlertTriangle : BarChart3}
-            title={s.status === 'error' && s.lastError ? 'The last request failed' : 'Nothing compared yet'}
+            title={s.status === 'error' && s.lastError ? 'The last run failed' : 'Nothing compared yet'}
             message={s.status === 'error' && s.lastError ? s.lastError.message : 'Choose a program and predictors, then press Compare.'}
             action={
               <Button variant="primary" icon={BarChart3} onClick={s.comparePipeline} loading={s.busy === 'compare'} disabled={s.busy ? 'Working…' : false}>
@@ -155,22 +154,22 @@ export default function Compare() {
           )}
 
           <div className="grid gap-4 xl:grid-cols-2">
-            <ChartPanel title="Accuracy" icon={Target} missing={noBranches ? 'No branches in this program, so accuracy is undefined.' : 'Needs the /api/run result.'}>
+            <ChartPanel title="Accuracy" icon={Target} missing={noBranches ? 'No branches in this program, so accuracy is undefined.' : 'Needs a trace run.'}>
               {has('accuracy') ? <RankedBarChart rows={rows} dataKey="accuracy" better="high" domain={[0, 100]} format={(v) => `${num(v)}%`} name="Accuracy" /> : null}
             </ChartPanel>
-            <ChartPanel title="CPI" icon={Gauge} missing="Needs the /api/pipeline/compare result.">
+            <ChartPanel title="CPI" icon={Gauge} missing="Needs a pipeline compare.">
               {has('CPI') ? <RankedBarChart rows={rows} dataKey="CPI" better="low" format={(v) => num(v)} name="CPI" /> : null}
             </ChartPanel>
-            <ChartPanel title="Total cycles" icon={Timer} missing="Needs the /api/pipeline/compare result.">
+            <ChartPanel title="Total cycles" icon={Timer} missing="Needs a pipeline compare.">
               {has('cycles') ? <RankedBarChart rows={rows} dataKey="cycles" better="low" format={(v) => num(v, 0)} name="Cycles" /> : null}
             </ChartPanel>
-            <ChartPanel title="Stall vs flush" icon={Layers} missing="Needs the /api/pipeline/compare result.">
+            <ChartPanel title="Stall vs flush" icon={Layers} missing="Needs a pipeline compare.">
               {has('stalls') || has('flushed') ? <StallFlushChart rows={rows} /> : null}
             </ChartPanel>
           </div>
 
           <Panel title="Miss heatmap" icon={Grid3x3}>
-            {s.runResult ? <MissHeatmap runResult={s.runResult} /> : <p className="py-4 text-center text-sm text-fog">Needs the /api/run result.</p>}
+            {s.runResult ? <MissHeatmap runResult={s.runResult} /> : <p className="py-4 text-center text-sm text-fog">Needs a trace run.</p>}
           </Panel>
 
           <Panel title="All numbers" icon={Table2}>

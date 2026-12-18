@@ -135,7 +135,7 @@ export default function Signals() {
           <div className="mb-2 flex shrink-0 items-start gap-2 rounded-lg bg-stall/10 px-3 py-2 text-xs text-stall ring-1 ring-inset ring-stall/40">
             <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
-              This snapshot has no <code className="font-mono">controlSignals</code> field. ForwardA/B, Stall and Flush still come from the snapshot's own fields.
+              Control signals are not available for this cycle. ForwardA/B, Stall and Flush are still shown.
             </span>
           </div>
         )}

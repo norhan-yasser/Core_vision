@@ -2,7 +2,7 @@ import { ApiError } from './errors.js'
 
 export { ApiError }
 
-export const API_URL = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:3001' : '')).replace(/\/+$/, '')
+const API_URL = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:3001' : '')).replace(/\/+$/, '')
 
 async function request(method, path, body) {
   let res
@@ -13,16 +13,16 @@ async function request(method, path, body) {
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new ApiError({ code: 'NETWORK_ERROR', message: `Cannot reach the server at ${API_URL || 'this origin'}.` })
+    throw new ApiError({ code: 'NETWORK_ERROR', message: 'Cannot reach the server.' })
   }
   let json
   try {
     json = await res.json()
   } catch {
-    throw new ApiError({ code: 'INTERNAL_ERROR', message: `The server sent an unreadable response (HTTP ${res.status}).` })
+    throw new ApiError({ code: 'INTERNAL_ERROR', message: 'The server sent an unreadable reply.' })
   }
   if (json && json.ok === false) throw new ApiError(json.error)
-  if (!res.ok) throw new ApiError({ code: 'INTERNAL_ERROR', message: `HTTP ${res.status}` })
+  if (!res.ok) throw new ApiError({ code: 'INTERNAL_ERROR', message: 'The server returned an error.' })
   return json
 }
 

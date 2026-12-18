@@ -147,7 +147,7 @@ export const useSim = create((set, get) => ({
       const res = await api.pipeline({ source, predictor: config.predictor, config: apiConfig(config), maxCycles: 10000 })
       set({ pipelineResult: res, mode: 'pipeline', currentCycle: 0, busy: null, errors: [], lastError: null, status: 'paused' })
       if (res.check && res.check.matchesReference === false) {
-        toast.warning('Pipeline result does not match the reference execution (check.matchesReference = false).')
+        toast.warning('Pipeline result does not match the reference execution.')
       }
       get().play()
       return true
