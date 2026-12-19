@@ -84,7 +84,7 @@ export default function Dashboard() {
         <div className="flex min-h-0 flex-col gap-4">
           <Panel title="Where did the cycles go?" icon={PieChart} className="shrink-0">
             {pipelineResult ? (
-              <CycleBreakdown metrics={pipelineResult.metrics} />
+              <CycleBreakdown snapshots={pipelineResult.snapshots} />
             ) : (
               <EmptyState
                 compact
