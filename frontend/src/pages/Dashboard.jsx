@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { PieChart, Rows3, ListOrdered, GitBranch, AlertTriangle } from 'lucide-react'
+import { PieChart, Rows3, ListOrdered, GitBranch, AlertTriangle, Trophy } from 'lucide-react'
 import { useSim } from '../store/simStore.js'
 import { selectFailure } from '../store/selectors.js'
 import { hex } from '../lib/format.js'
@@ -9,6 +9,9 @@ import EmptyState from '../components/EmptyState.jsx'
 import RunButton from '../components/RunButton.jsx'
 import { TNBadge } from '../components/Badge.jsx'
 import CycleBreakdown from './dashboard/CycleBreakdown.jsx'
+import BestPredictor from './dashboard/BestPredictor.jsx'
+import { buildRows } from './compare/compareData.js'
+import { usePredictorColors } from '../lib/predictors.js'
 
 function useBranchTrace() {
   const runResult = useSim((s) => s.runResult)
@@ -31,7 +34,7 @@ function useBranchTrace() {
 function BranchTrace({ trace }) {
   if (!trace.rows.length) return <p className="text-sm text-fog">This program executed no branches.</p>
   return (
-    <div className="max-h-[28rem] overflow-y-auto">
+    <div className="max-h-[28rem] min-h-0 flex-1 overflow-y-auto xl:max-h-none">
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-deep text-left text-xs text-fog">
           <tr>
@@ -62,33 +65,65 @@ function BranchTrace({ trace }) {
 
 export default function Dashboard() {
   const pipelineResult = useSim((s) => s.pipelineResult)
+  const runResult = useSim((s) => s.runResult)
+  const compareResult = useSim((s) => s.compareResult)
   const pipelineFailure = useSim(selectFailure('pipeline'))
   const traceFailure = useSim(selectFailure('trace'))
+  const compareFailure = useSim(selectFailure('compare'))
+  const colors = usePredictorColors()
   const trace = useBranchTrace()
+  const rows = useMemo(() => buildRows(runResult, compareResult, colors), [runResult, compareResult, colors])
+  const hasCycles = rows.some((r) => r.cycles !== null)
+  const hasAccuracy = rows.some((r) => r.accuracy !== null)
+  const bestFailure = traceFailure && compareFailure ? compareFailure : null
 
   return (
-    <>
+    <div className="flex flex-col xl:h-[calc(100dvh-8rem)] xl:min-h-[26rem]">
       <PageHeader title="Dashboard" />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <Panel
-          title="Where did the cycles go?"
-          icon={PieChart}
-        >
-          {pipelineResult ? (
-            <CycleBreakdown metrics={pipelineResult.metrics} />
-          ) : (
-            <EmptyState
-              compact
-              icon={pipelineFailure ? AlertTriangle : Rows3}
-              message={pipelineFailure ? pipelineFailure.message : 'Press Run to see cycles, stalls and flushes.'}
-              action={<RunButton size="sm" />}
-            />
-          )}
-        </Panel>
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-2">
+        <div className="flex min-h-0 flex-col gap-4">
+          <Panel title="Where did the cycles go?" icon={PieChart} className="shrink-0">
+            {pipelineResult ? (
+              <CycleBreakdown metrics={pipelineResult.metrics} />
+            ) : (
+              <EmptyState
+                compact
+                icon={pipelineFailure ? AlertTriangle : Rows3}
+                message={pipelineFailure ? pipelineFailure.message : 'Press Run to see cycles, stalls and flushes.'}
+                action={<RunButton size="sm" />}
+              />
+            )}
+          </Panel>
+          <Panel
+            title={
+              <>
+                Best predictor{rows.length > 0 && !hasCycles && hasAccuracy && <span className="ml-2 text-xs font-normal text-fog">by accuracy</span>}
+              </>
+            }
+            icon={Trophy}
+            className="min-h-0 flex-1"
+            bodyClassName="flex min-h-0 flex-col"
+          >
+            {rows.length > 0 && (hasCycles || hasAccuracy) ? (
+              <BestPredictor rows={rows} />
+            ) : rows.length > 0 ? (
+              <p className="text-sm text-fog">No branches in this program, so the predictors cannot be ranked by accuracy.</p>
+            ) : (
+              <EmptyState
+                compact
+                icon={bestFailure ? AlertTriangle : Trophy}
+                message={bestFailure ? bestFailure.message : 'Press Run to rank the selected predictors.'}
+                action={<RunButton size="sm" />}
+              />
+            )}
+          </Panel>
+        </div>
         <Panel
           title="Branch trace"
           subtitle={trace ? `${trace.source} · ${trace.rows.length} branch${trace.rows.length === 1 ? '' : 'es'}` : undefined}
           icon={GitBranch}
+          className="min-h-0"
+          bodyClassName="flex min-h-0 flex-col"
         >
           {trace ? (
             <BranchTrace trace={trace} />
@@ -102,6 +137,6 @@ export default function Dashboard() {
           )}
         </Panel>
       </div>
-    </>
+    </div>
   )
 }
