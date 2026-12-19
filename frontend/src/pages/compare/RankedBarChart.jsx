@@ -1,11 +1,12 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, LabelList } from 'recharts'
-import { axisProps, gridProps, tooltipProps, chart } from '../../lib/chartTheme.js'
+import { useChartTheme } from '../../lib/chartTheme.js'
 
 /**
  * Horizontal bars, one per predictor, sorted best first. Bar color = predictor identity color.
  * rows: buildRows() output; dataKey: numeric field; better: 'high' | 'low'.
  */
 export default function RankedBarChart({ rows, dataKey, better = 'high', format = (v) => v, domain, name }) {
+  const { axisProps, gridProps, tooltipProps, chart } = useChartTheme()
   const data = rows
     .filter((r) => r[dataKey] !== null && r[dataKey] !== undefined)
     .sort((a, b) => (better === 'high' ? b[dataKey] - a[dataKey] : a[dataKey] - b[dataKey]))
@@ -20,7 +21,7 @@ export default function RankedBarChart({ rows, dataKey, better = 'high', format 
           <Tooltip {...tooltipProps} formatter={(v) => [format(v), name]} />
           <Bar dataKey={dataKey} name={name} radius={[0, 4, 4, 0]} barSize={14} isAnimationActive={false}>
             {data.map((d) => (
-              <Cell key={d.predictor} fill={d.color} />
+              <Cell key={d.predictor} fill={d.color ?? chart.text} />
             ))}
             <LabelList dataKey={dataKey} position="right" formatter={format} fill={chart.textStrong} fontSize={11} fontFamily="JetBrains Mono Variable, monospace" />
           </Bar>

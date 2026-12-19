@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { setDiagnostics, lintGutter } from '@codemirror/lint'
 import { useSim } from '../../store/simStore.js'
+import { useUI } from '../../store/uiStore.js'
 import { selectInstructions, selectSnapshot } from '../../store/selectors.js'
-import { mipsLanguage, editorTheme } from './mipsLanguage.js'
+import { mipsLanguage, editorThemes } from './mipsLanguage.js'
 import {
   stageField,
   stageCompartment,
@@ -59,6 +60,7 @@ export default function MipsEditor({ onView }) {
   const hasPipeline = useSim((s) => Boolean(s.pipelineResult))
   const snapshot = useSim(selectSnapshot)
   const highlightIndex = useSim((s) => s.highlightIndex)
+  const theme = useUI((u) => u.theme)
   const [view, setView] = useState(null)
   const onViewRef = useRef(onView)
   useEffect(() => {
@@ -106,7 +108,7 @@ export default function MipsEditor({ onView }) {
       value={source}
       onChange={setSource}
       extensions={EXTENSIONS}
-      theme={editorTheme}
+      theme={editorThemes[theme]}
       basicSetup={BASIC_SETUP}
       height="100%"
       style={STYLE}

@@ -72,7 +72,7 @@ export default function FsmDiagram({ bits = 2, current = null, previous = null, 
       </defs>
 
       {/* predict NT | predict T divider */}
-      <line x1={divX} x2={divX} y1={18} y2={H - 14} className="stroke-moss" strokeDasharray="4 4" />
+      <line x1={divX} x2={divX} y1={18} y2={H - 14} className="stroke-wire" strokeDasharray="4 4" />
       <text x={divX - 8} y={H - 6} textAnchor="end" className="fill-fog font-mono text-[10px]">
         predict NT
       </text>

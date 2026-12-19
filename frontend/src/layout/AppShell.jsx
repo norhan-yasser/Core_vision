@@ -18,7 +18,7 @@ function useShortcuts() {
       const s = useSim.getState()
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault()
-        return useUI.getState().runChoice === 'trace' ? s.runTrace() : s.runPipeline()
+        return s.runAll()
       }
       if (isTyping(e.target) || e.altKey || e.ctrlKey || e.metaKey || useUI.getState().configOpen) return
       if (e.key === ' ') {
@@ -41,6 +41,7 @@ function useShortcuts() {
 export default function AppShell() {
   const fast = useSim((s) => s.speed < NO_ANIMATION_BELOW_MS)
   const loadSamples = useSim((s) => s.loadSamples)
+  const focus = useUI((s) => s.focusMode)
   useShortcuts()
   useEffect(() => {
     loadSamples()
@@ -50,13 +51,13 @@ export default function AppShell() {
     <div className={`flex h-full min-w-[1024px] flex-col ${fast ? 'no-anim' : ''}`}>
       <Toolbar />
       <div className="flex min-h-0 flex-1">
-        <Sidebar />
+        {!focus && <Sidebar />}
         <main className="min-w-0 flex-1 overflow-auto">
           <div className="mx-auto max-w-[1600px] p-5">
             <Outlet />
           </div>
         </main>
-        <RightPanel />
+        {!focus && <RightPanel />}
       </div>
       <StatusBar />
       <ConfigDrawer />

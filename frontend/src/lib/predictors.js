@@ -1,6 +1,8 @@
 // Predictor metadata: names, colors, which config fields apply, and how to label counter states.
 // These describe the algorithms; actual predictor STATE always comes from the API data.
 
+import { useUI } from '../store/uiStore.js'
+
 export const PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt', 'oneBit', 'twoBit', 'gshare', 'tournament']
 
 export const PREDICTOR_LABELS = {
@@ -30,6 +32,20 @@ export const PREDICTOR_COLORS = {
   tournament: '#9887ef',
 }
 
+export const PREDICTOR_COLORS_LIGHT = {
+  alwaysTaken: '#D55817',
+  alwaysNotTaken: '#1B7EEB',
+  btfnt: '#009074',
+  oneBit: '#AA7304',
+  twoBit: '#E03F82',
+  gshare: '#09931E',
+  tournament: '#7F6AEB',
+}
+
+export function usePredictorColors() {
+  return useUI((u) => (u.theme === 'light' ? PREDICTOR_COLORS_LIGHT : PREDICTOR_COLORS))
+}
+
 export const STATIC_PREDICTORS = ['alwaysTaken', 'alwaysNotTaken', 'btfnt']
 export const TABLE_PREDICTORS = ['oneBit', 'twoBit', 'gshare', 'tournament']
 export const COUNTER_PREDICTORS = ['gshare', 'tournament']
@@ -42,16 +58,6 @@ export const STATIC_RULES = {
   alwaysTaken: 'Always predicts Taken. No table, no learning.',
   alwaysNotTaken: 'Always predicts Not taken. The pipeline keeps fetching PC + 4.',
   btfnt: 'Backward Taken, Forward Not taken: if the target address is lower than the branch PC (a loop), predict Taken; otherwise Not taken.',
-}
-
-export const PREDICTOR_DESCRIPTIONS = {
-  alwaysTaken: STATIC_RULES.alwaysTaken,
-  alwaysNotTaken: STATIC_RULES.alwaysNotTaken,
-  btfnt: STATIC_RULES.btfnt,
-  oneBit: 'One bit per table entry remembers the last outcome of the branch mapped there.',
-  twoBit: 'A saturating counter per entry: it takes two wrong guesses in a row to flip the prediction.',
-  gshare: 'Counters indexed by (PC >> 2) XOR global history, so the same branch can learn different patterns.',
-  tournament: 'A local predictor and a global predictor compete; a selector table learns which one to trust per branch.',
 }
 
 export const counterBitsFor = (predictor, counterBits) => (predictor === 'oneBit' ? 1 : predictor === 'twoBit' ? 2 : counterBits)

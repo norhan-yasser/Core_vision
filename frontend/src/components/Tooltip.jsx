@@ -42,7 +42,7 @@ export default function Tooltip({ label, children, side = 'bottom', align = 'cen
         <span
           role="tooltip"
           className={cx(
-            'pointer-events-none absolute z-50 w-max max-w-64 animate-fade-in rounded-md border border-moss bg-night px-2 py-1 text-[11px] font-normal leading-snug text-mint shadow-lg',
+            'pointer-events-none absolute z-50 w-max max-w-64 animate-fade-in rounded-md border border-moss bg-night px-2 py-1 text-[11px] font-normal leading-snug text-mint shadow-pop',
             ALIGN[align] ?? ALIGN.center,
             side === 'bottom' ? 'top-full mt-1.5' : 'bottom-full mb-1.5',
             className,

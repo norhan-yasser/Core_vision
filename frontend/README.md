@@ -28,7 +28,6 @@ The full frontend ↔ API flow, with every request and response model, is in [`d
 - **One API client:** `src/api/client.js` (`samples`, `compile`, `run`, `pipeline`, `comparePipeline`). Every function returns the `ok: true` body or throws an `ApiError { code, message, details }`.
 - **One store:** `src/store/simStore.js` (Zustand). The server returns every snapshot and step at once. **Play, Pause, Back, Step cycle, Step instruction, Reset and Speed are client-side**: they only move `currentCycle` (pipeline mode) or `currentStep` (trace mode). Derived values such as the current snapshot live in `src/store/selectors.js`.
 - **Changing any config value clears the results.**
-- **History** is kept in `localStorage` as source, config and metrics, never snapshots. You can export it to JSON and import it back.
 - **Golden rule:** every number, color and highlight comes from API data. When a value is missing the UI shows "—" or an empty state.
 
 Keyboard shortcuts: `Space` play/pause · `←` back · `→` step · `Shift+→` step instruction · `Ctrl/⌘+Enter` run.
@@ -38,16 +37,16 @@ Keyboard shortcuts: `Space` play/pause · `←` back · `→` step · `Shift+→
 ```
 src/
 ├── api/        client.js, errors.js
-├── store/      simStore.js, selectors.js, historyStore.js, toastStore.js, uiStore.js
-├── lib/        format.js, mips.js, predictors.js, chartTheme.js
-├── components/ Panel, StatCard, Badge, StageCell, Legend, EmptyState, Toast, HexValue, Button, Tooltip, Segmented, PageHeader, ProgramListing
+├── store/      simStore.js, selectors.js, toastStore.js, uiStore.js
+├── lib/        format.js, mips.js, predictors.js, chartTheme.js, useFitZoom.js
+├── components/ Panel, FitPage, Badge, StageCell, Legend, EmptyState, Toast, HexValue, Button, Tooltip, Segmented, PageHeader, ProgramListing
 ├── layout/     AppShell, Toolbar, Sidebar, StatusBar, ConfigDrawer, RightPanel (Registers, Memory)
-└── pages/      Dashboard, Editor, Execution, Predictor, Pipeline, Datapath, Signals, Compare, History (+ page sub-folders)
+└── pages/      Editor, Dashboard, Execution, Predictor, Pipeline, Datapath, Signals, Compare (+ page sub-folders)
 ```
 
 ## Design tokens
 
-All colors are defined once in [`tailwind.config.js`](tailwind.config.js), which `src/index.css` loads with `@config`.
+All colors are CSS variables defined once in [`src/index.css`](src/index.css): the dark theme in `@theme static`, the light theme under `:root[data-theme='light']`. The theme toggle in the toolbar saves the choice in localStorage (`cv.theme`). Charts read the resolved colors through `useChartTheme()`.
 
 | Palette | `night` #0B132B · `deep` #1C2541 · `pine` #2B3B56 · `moss` #3A506B · `sage` #5BC0DE · `mint` #F4D6B0 |
 |---|---|
@@ -59,4 +58,4 @@ All colors are defined once in [`tailwind.config.js`](tailwind.config.js), which
 | Changed value | `changed` cyan (800 ms glow) |
 | Current cycle / selection | `highlight` outline |
 
-Predictor identity colors for charts are in `src/lib/predictors.js`. They were checked for color-vision-deficiency separation and contrast against the panel surface. Below 150 ms per cycle the app root gets `.no-anim`, which turns animations off.
+Predictor identity colors are in `src/lib/predictors.js`, with a deeper light-mode set that reaches at least 3:1 on white (`usePredictorColors()`). They were checked for color-vision-deficiency separation and contrast against the panel surface. Below 150 ms per cycle the app root gets `.no-anim`, which turns animations off.

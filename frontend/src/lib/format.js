@@ -28,21 +28,4 @@ export function pct(value, digits = 1) {
 export const TN = (taken) => (taken === null || taken === undefined ? '—' : taken ? 'T' : 'NT')
 export const takenWord = (taken) => (taken ? 'Taken' : 'Not taken')
 
-export function formatDate(iso) {
-  try {
-    return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-  } catch {
-    return iso
-  }
-}
-
-/** First non-empty, non-comment line of a program — used as a short program title. */
-export function firstLine(source = '') {
-  const line = source
-    .split('\n')
-    .map((l) => l.trim())
-    .find((l) => l && !l.startsWith('#'))
-  return line ?? '(empty program)'
-}
-
 export const cx = (...parts) => parts.filter(Boolean).join(' ')

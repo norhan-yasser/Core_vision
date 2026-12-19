@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import {
   Hammer,
@@ -9,100 +8,37 @@ import {
   SkipForward,
   RotateCcw,
   Settings,
-  ChevronDown,
   PanelRight,
   Gauge,
-  Rows3,
-  ListOrdered,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import { useSim, SPEED_MIN, SPEED_MAX, NO_ANIMATION_BELOW_MS } from '../store/simStore.js'
 import { selectIndex, selectTotal } from '../store/selectors.js'
 import { useUI } from '../store/uiStore.js'
 import Button from '../components/Button.jsx'
 import Tooltip from '../components/Tooltip.jsx'
-import { cx } from '../lib/format.js'
-
-const RUN_OPTIONS = {
-  pipeline: { label: 'Pipeline', icon: Rows3, desc: 'Cycle-by-cycle 5-stage pipeline with one predictor → snapshots, cycles, CPI.' },
-  trace: { label: 'Trace', icon: ListOrdered, desc: 'Execute once, record every branch, replay all selected predictors → accuracy.' },
-}
 
 function RunButton() {
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
-  const choice = useUI((s) => s.runChoice)
-  const setChoice = useUI((s) => s.setRunChoice)
   const busy = useSim((s) => s.busy)
   const empty = useSim((s) => !s.source.trim())
-  const runTrace = useSim((s) => s.runTrace)
-  const runPipeline = useSim((s) => s.runPipeline)
-
-  useEffect(() => {
-    if (!open) return
-    const close = (e) => !ref.current?.contains(e.target) && setOpen(false)
-    const esc = (e) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', close)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('mousedown', close)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [open])
-
-  const go = (c) => {
-    setChoice(c)
-    setOpen(false)
-    return c === 'trace' ? runTrace() : runPipeline()
-  }
+  const runAll = useSim((s) => s.runAll)
   const reason = busy ? 'Working…' : empty ? 'The editor is empty: write a program or pick a sample' : null
-  const loading = busy === 'run' || busy === 'pipeline'
-  const Opt = RUN_OPTIONS[choice]
+  const loading = busy === 'run'
 
   return (
-    <div ref={ref} className="relative flex">
-      <Tooltip label={reason ?? `Run in ${Opt.label} mode (Ctrl+Enter)`}>
-        <button
-          type="button"
-          disabled={Boolean(reason)}
-          onClick={() => go(choice)}
-          className="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-l-lg bg-sage pl-3 pr-2.5 text-sm font-semibold text-night transition-colors hover:bg-mint disabled:pointer-events-none disabled:opacity-40"
-        >
-          {loading ? <span className="size-4 animate-spin rounded-full border-2 border-night/30 border-t-night" aria-hidden /> : <Play className="size-4" fill="currentColor" aria-hidden />}
-          Run <span className="font-normal opacity-75">· {Opt.label}</span>
-        </button>
-      </Tooltip>
+    <Tooltip label={reason ?? 'Compile, then run trace, pipeline and compare (Ctrl+Enter)'}>
       <button
         type="button"
-        aria-label="Choose run mode"
-        aria-expanded={open}
-        disabled={Boolean(busy)}
-        onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-8 items-center rounded-r-lg border-l border-night/30 bg-sage px-1.5 text-night transition-colors hover:bg-mint disabled:opacity-40"
+        disabled={Boolean(reason)}
+        onClick={runAll}
+        aria-busy={loading}
+        className="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-lg bg-sage px-3 text-sm font-semibold text-night transition-colors hover:bg-mint disabled:pointer-events-none disabled:opacity-40"
       >
-        <ChevronDown className="size-4" />
+        {loading ? <span className="size-4 animate-spin rounded-full border-2 border-night/30 border-t-night" aria-hidden /> : <Play className="size-4" fill="currentColor" aria-hidden />}
+        {loading ? 'Running…' : 'Run'}
       </button>
-      {open && (
-        <div role="menu" className="absolute left-0 top-full z-50 mt-1.5 w-80 animate-fade-in rounded-xl border border-moss bg-night p-1.5 shadow-2xl">
-          {Object.entries(RUN_OPTIONS).map(([key, o]) => (
-            <button
-              key={key}
-              role="menuitem"
-              disabled={Boolean(reason)}
-              onClick={() => go(key)}
-              className={cx('flex w-full items-start gap-3 rounded-lg px-3 py-2 text-left hover:bg-pine disabled:opacity-40', key === choice && 'bg-pine/60')}
-            >
-              <o.icon className="mt-0.5 size-4 text-sage" aria-hidden />
-              <span>
-                <span className="block text-sm font-medium text-mint">
-                  {o.label} <span className="font-mono text-[11px] text-fog">POST /api/{key === 'trace' ? 'run' : 'pipeline'}</span>
-                </span>
-                <span className="block text-xs text-fog">{o.desc}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    </Tooltip>
   )
 }
 
@@ -150,6 +86,8 @@ export default function Toolbar() {
   const toggleRight = useUI((u) => u.toggleRightPanel)
   const rightOpen = useUI((u) => u.rightPanelOpen)
   const setConfigOpen = useUI((u) => u.setConfigOpen)
+  const theme = useUI((u) => u.theme)
+  const toggleTheme = useUI((u) => u.toggleTheme)
 
   const unit = s.mode === 'pipeline' ? 'cycle' : 'step'
   const noRun = !total ? 'Run a program first' : null
@@ -173,7 +111,7 @@ export default function Toolbar() {
           onClick={() => s.compile()}
           loading={s.busy === 'compile'}
           disabled={s.busy ? 'Working…' : !s.source.trim() ? 'The editor is empty' : false}
-          tooltip="Check the code and assemble it (POST /api/compile)"
+          tooltip="Check the code and assemble it"
         >
           Compile
         </Button>
@@ -225,6 +163,14 @@ export default function Toolbar() {
       <SpeedControl />
 
       <div className="ml-auto flex items-center gap-1.5">
+        <Button
+          variant="ghost"
+          iconOnly
+          icon={theme === 'light' ? Moon : Sun}
+          onClick={toggleTheme}
+          tooltip={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          tooltipAlign="end"
+        />
         <Button icon={Settings} onClick={() => setConfigOpen(true)} tooltip="Predictor & pipeline configuration" tooltipAlign="end">
           <span className="hidden lg:inline">Config</span>
         </Button>
